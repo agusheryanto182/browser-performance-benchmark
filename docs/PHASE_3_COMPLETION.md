@@ -10,13 +10,13 @@ Derive JS/CSS size insights from Resource Timing entries.
 
 ## Deliverables
 
-| Deliverable | Location |
-| --- | --- |
-| `analyzeBundles` | `packages/core/src/analyzers/bundleAnalyzer.js` |
-| Markdown snippet hook | `packages/core/src/analyzers/formatBundlesMarkdown.js` |
-| Result field `bundles` | schema `1.1.0` via `buildBenchmarkResult` + engine `stop()` |
-| Tests | `tests/unit/bundleAnalyzer.test.js`, `tests/integration/bundles.test.js` |
-| Example | `packages/core/examples/phase3-bundles.mjs` |
+| Deliverable            | Location                                                                 |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `analyzeBundles`       | `packages/core/src/analyzers/bundleAnalyzer.js`                          |
+| Markdown snippet hook  | `packages/core/src/analyzers/formatBundlesMarkdown.js`                   |
+| Result field `bundles` | schema `1.1.0` via `buildBenchmarkResult` + engine `stop()`              |
+| Tests                  | `tests/unit/bundleAnalyzer.test.js`, `tests/integration/bundles.test.js` |
+| Example                | `packages/core/examples/phase3-bundles.mjs`                              |
 
 ## Acceptance criteria
 
@@ -39,14 +39,14 @@ node packages/core/examples/phase3-bundles.mjs
 
 ## Verification Report (2026-07-24)
 
-| Step | Command | Result |
-| --- | --- | --- |
-| Format | `npm run format:check` | pass |
-| Lint | `npm run lint` | pass |
-| JSDoc | `npm run typecheck:jsdoc` | pass |
-| Coverage | `npm run test:coverage` | pass — ~99% lines, ~91% branches, ~96% functions |
-| Tests | (via coverage) | pass — 56 tests |
-| Build | n/a | skipped (no build script) |
-| Smoke | `node packages/core/examples/phase3-bundles.mjs` | pass — schema `1.1.0` + empty bundles in Node |
+| Step     | Command                                          | Result                                           |
+| -------- | ------------------------------------------------ | ------------------------------------------------ |
+| Format   | `npm run format:check`                           | pass                                             |
+| Lint     | `npm run lint`                                   | pass                                             |
+| JSDoc    | `npm run typecheck:jsdoc`                        | pass                                             |
+| Coverage | `npm run test:coverage`                          | pass — ~99% lines, ~91% branches, ~96% functions |
+| Tests    | (via coverage)                                   | pass — 56 tests                                  |
+| Build    | n/a                                              | skipped (no build script)                        |
+| Smoke    | `node packages/core/examples/phase3-bundles.mjs` | pass — schema `1.1.0` + empty bundles in Node    |
 
 **Gate:** PASSED
