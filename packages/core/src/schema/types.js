@@ -52,6 +52,7 @@
  * @property {number} fetchStart
  * @property {number} responseEnd
  * @property {string} [nextHopProtocol]
+ * @property {number} [responseStatus] HTTP status when Resource Timing exposes it.
  *
  * @typedef {object} BundleSizeTotals
  * @property {number} count
@@ -73,6 +74,32 @@
  * @property {BundleLargest|null} largest
  * @property {number} unknownSizeCount Resources classified as JS/CSS with all sizes 0.
  *
+ * @typedef {object} NetworkApiSummary
+ * @property {string} name
+ * @property {'fetch'|'xhr'|'other'} kind
+ * @property {number} duration
+ * @property {number} transferSize
+ * @property {number} encodedBodySize
+ * @property {number} decodedBodySize
+ * @property {number|null} responseStatus
+ *
+ * @typedef {object} NetworkTotals
+ * @property {number} duration
+ * @property {number} transferSize
+ * @property {number} encodedBodySize
+ * @property {number} decodedBodySize
+ *
+ * @typedef {object} NetworkAnalysis
+ * @property {number} count
+ * @property {number} fetchCount
+ * @property {number} xhrCount
+ * @property {number} otherCount
+ * @property {NetworkTotals} totals
+ * @property {NetworkApiSummary|null} slowest
+ * @property {NetworkApiSummary|null} largest
+ * @property {Record<string, number>} statusCounts
+ * @property {number} unknownStatusCount
+ *
  * @typedef {object} BenchmarkResult
  * @property {string} schemaVersion
  * @property {BenchmarkMeta} meta
@@ -80,6 +107,7 @@
  * @property {PaintTimingSummary} [paint]
  * @property {ResourceEntryNormalized[]} resources
  * @property {BundleAnalysis} bundles
+ * @property {NetworkAnalysis} network
  */
 
 export {}

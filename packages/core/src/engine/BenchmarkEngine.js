@@ -1,6 +1,7 @@
 import { AlreadyStartedError, NotStartedError } from '../errors/index.js'
 import { buildBenchmarkResult } from '../schema/buildResult.js'
 import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
+import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
 import {
   collectNavigationTiming,
   createPaintCollector,
@@ -118,6 +119,7 @@ export class BenchmarkEngine {
     }
 
     const bundles = analyzeBundles(resources)
+    const network = analyzeNetwork(resources)
 
     const meta = {
       createdAt: new Date().toISOString(),
@@ -148,6 +150,12 @@ export class BenchmarkEngine {
       )
     }
 
+    if (network.count > 0 && network.unknownStatusCount === network.count) {
+      meta.warnings.push(
+        'Network analysis: HTTP status unavailable for all API-like resources (common in Resource Timing).',
+      )
+    }
+
     const result = deepFreeze(
       buildBenchmarkResult({
         meta: {
@@ -162,6 +170,7 @@ export class BenchmarkEngine {
         paint,
         resources,
         bundles,
+        network,
       }),
     )
 

@@ -1,7 +1,7 @@
 /**
  * Public entry point for the browser-performance-benchmark core package.
  *
- * Phase 3 adds pure bundle analysis over Resource Timing entries.
+ * Phase 4 adds pure network/API analysis over Resource Timing entries.
  *
  * @module browser-performance-benchmark
  */
@@ -19,4 +19,7 @@ export {
   analyzeBundles,
   classifyBundleKind,
   formatBundlesMarkdownSnippet,
+  analyzeNetwork,
+  classifyNetworkKind,
+  formatNetworkMarkdownSnippet,
 } from './analyzers/index.js'

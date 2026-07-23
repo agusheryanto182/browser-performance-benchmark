@@ -21,39 +21,40 @@ Expect: Prettier, ESLint, JSDoc typecheck, and Vitest coverage (≥90%) all pass
 node packages/core/examples/phase1-metadata.mjs
 node packages/core/examples/phase2-start-stop.mjs
 node packages/core/examples/phase3-bundles.mjs
+node packages/core/examples/phase4-network.mjs
 ```
 
-In Node you may see empty timings / zero-size bundles — that is expected without a real page timeline.
+In Node you may see empty timings / empty network — expected without a real page timeline.
 
-## Browser smoke (Phase 2–3)
-
-1. Open an authenticated app page (or any page you can instrument).
-2. Load the core module (temporary: copy/`import` from your bundler, or paste via a local ESM server).
-3. Run:
+## Browser smoke (Phases 2–4)
 
 ```js
-import { createBenchmark, formatBundlesMarkdownSnippet } from 'browser-performance-benchmark'
+import {
+  createBenchmark,
+  formatBundlesMarkdownSnippet,
+  formatNetworkMarkdownSnippet,
+} from 'browser-performance-benchmark'
 
 const bench = createBenchmark()
 bench.start()
-// wait for scripts/styles to load
+// trigger XHR/fetch + wait for scripts/styles
 const result = bench.stop()
-console.log(result.schemaVersion, result.bundles)
+console.log(result.schemaVersion, result.bundles, result.network)
 console.log(formatBundlesMarkdownSnippet(result.bundles))
+console.log(formatNetworkMarkdownSnippet(result.network))
 bench.downloadJSON('benchmark-result.json', result)
 ```
 
 ### Expected
 
-| Check                    | Expected                                           |
-| ------------------------ | -------------------------------------------------- |
-| `getState()` after start | `'collecting'`                                     |
-| `stop()` result          | `schemaVersion === '1.1.0'`                        |
-| `bundles.totals.count`   | ≥ 0; rises when JS/CSS resources exist             |
-| `bundles.largest`        | Set when at least one sized JS/CSS resource exists |
-| Cross-origin scripts     | May show `unknownSizeCount` / warning              |
-| Missing API              | Warning string in `meta.warnings`, no throw        |
-| Double `start()`         | Throws `AlreadyStartedError`                       |
+| Check                         | Expected                                          |
+| ----------------------------- | ------------------------------------------------- |
+| `schemaVersion`               | `'1.2.0'`                                         |
+| `bundles.totals.count`        | Rises when JS/CSS resources exist                 |
+| `network.count`               | Rises for fetch/XHR or `/api`-like paths          |
+| `network.slowest` / `largest` | Set when API-like requests exist                  |
+| HTTP status                   | May be `unknown` — Resource Timing often omits it |
+| Double `start()`              | Throws `AlreadyStartedError`                      |
 
 ### Actual
 
@@ -62,6 +63,6 @@ Record your browser/OS and outcomes when validating a release.
 ## Out of scope (later phases)
 
 - SPA `startNavigation` / `stopNavigation`
-- Network / cache analyzers
+- Cache / compression analyzers
 - Full Markdown / Notion / compare reports
 - Bookmarklet / extension packaging

@@ -1,8 +1,9 @@
 import { SCHEMA_VERSION } from './constants.js'
 import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
+import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
 
 /**
- * Build a BenchmarkResult snapshot (schema 1.1.0+).
+ * Build a BenchmarkResult snapshot (schema 1.2.0+).
  *
  * @param {object} params
  * @param {import('./types.js').BenchmarkMeta} params.meta
@@ -10,6 +11,7 @@ import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
  * @param {import('./types.js').PaintTimingSummary|null} [params.paint]
  * @param {import('./types.js').ResourceEntryNormalized[]} [params.resources]
  * @param {import('./types.js').BundleAnalysis|null} [params.bundles]
+ * @param {import('./types.js').NetworkAnalysis|null} [params.network]
  * @returns {import('./types.js').BenchmarkResult}
  */
 export function buildBenchmarkResult({
@@ -18,6 +20,7 @@ export function buildBenchmarkResult({
   paint = null,
   resources = [],
   bundles = null,
+  network = null,
 }) {
   const resourceList = [...resources]
 
@@ -30,8 +33,8 @@ export function buildBenchmarkResult({
       warnings: [...(meta.warnings || [])],
     },
     resources: resourceList,
-    // Always include bundles (derive when caller omits them).
     bundles: bundles || analyzeBundles(resourceList),
+    network: network || analyzeNetwork(resourceList),
   }
 
   if (meta.userAgent !== undefined) {

@@ -15,10 +15,10 @@ export const PACKAGE_NAME = 'browser-performance-benchmark'
 /**
  * Implementation phase marker.
  */
-export const PHASE = 3
+export const PHASE = 4
 
 /**
  * Short description of what this phase includes.
  */
 export const PHASE_STATUS =
-  'Phase 3: bundle analyzer (JS/CSS counts, sizes, largest, totals) on top of the Phase 2 engine.'
+  'Phase 4: network analyzer (fetch/XHR/path heuristics, slowest API, largest response).'

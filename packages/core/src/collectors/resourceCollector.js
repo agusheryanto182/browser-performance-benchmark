@@ -28,6 +28,10 @@ export function normalizeResourceEntry(entry, redactQueryParams) {
     fetchStart: readTimingNumber(record, 'fetchStart') ?? 0,
     responseEnd: readTimingNumber(record, 'responseEnd') ?? 0,
     nextHopProtocol: readTimingString(record, 'nextHopProtocol') || undefined,
+    responseStatus:
+      typeof record.responseStatus === 'number' && Number.isFinite(record.responseStatus)
+        ? record.responseStatus
+        : undefined,
   }
 }
 

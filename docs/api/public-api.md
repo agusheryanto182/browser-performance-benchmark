@@ -1,6 +1,6 @@
 # Public API
 
-Phase 3 adds pure bundle analysis on top of the Phase 2 lifecycle and JSON export.
+Phase 4 adds pure network/API analysis on top of Phase 2–3 collection and bundle analysis.
 
 ## Package metadata
 
@@ -8,84 +8,57 @@ Phase 3 adds pure bundle analysis on top of the Phase 2 lifecycle and JSON expor
 | ---------------------- | -------- | ------------------------------------------ |
 | `VERSION`              | `string` | Package SemVer                             |
 | `PACKAGE_NAME`         | `string` | Package name                               |
-| `PHASE`                | `number` | Current implementation phase (`3`)         |
+| `PHASE`                | `number` | Current implementation phase (`4`)         |
 | `PHASE_STATUS`         | `string` | Human-readable phase status                |
-| `SCHEMA_VERSION`       | `string` | `BenchmarkResult` schema version (`1.1.0`) |
+| `SCHEMA_VERSION`       | `string` | `BenchmarkResult` schema version (`1.2.0`) |
 | `DEFAULT_RESOURCE_CAP` | `number` | Default resource entry cap (`1000`)        |
 
-## Factory
+## Factory / instance methods
 
-```js
-import { createBenchmark } from 'browser-performance-benchmark'
+Unchanged from Phase 2: `createBenchmark`, `start`, `stop`, `toJSON`, `downloadJSON`, `getState`, `getLastResult`, `reset`.
 
-const bench = createBenchmark({
-  collectNavigation: true,
-  collectPaint: true,
-  collectResources: true,
-  resourceBufferSize: 1000,
-  redactQueryParams: false,
-})
-```
+`stop()` now includes both `bundles` and `network`.
 
-## Instance methods
+## Pure analyzers
 
-| Method                             | Description                                                           |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| `start(options?)`                  | Begin collection. Throws `AlreadyStartedError` if already collecting. |
-| `stop()`                           | Stop and return a frozen `BenchmarkResult` (includes `bundles`).      |
-| `getState()`                       | `'idle'` \| `'collecting'`                                            |
-| `getLastResult()`                  | Last `stop()` result or `null`                                        |
-| `reset()`                          | Abort in-progress collection without a result                         |
-| `toJSON(result?, pretty?)`         | Serialize result (defaults to last result)                            |
-| `downloadJSON(filename?, result?)` | Browser-only Blob download                                            |
+| Export                                  | Phase | Description                                 |
+| --------------------------------------- | ----- | ------------------------------------------- |
+| `analyzeBundles(resources)`             | 3     | JS/CSS size analysis                        |
+| `formatBundlesMarkdownSnippet(bundles)` | 3     | Markdown table hook                         |
+| `analyzeNetwork(resources)`             | 4     | API-like request analysis                   |
+| `classifyNetworkKind(resource)`         | 4     | `'fetch'` \| `'xhr'` \| `'other'` \| `null` |
+| `formatNetworkMarkdownSnippet(network)` | 4     | Markdown summary hook                       |
 
-## Pure analyzers (Phase 3)
+### Network classification rules
 
-| Export                                  | Description                                  |
-| --------------------------------------- | -------------------------------------------- |
-| `analyzeBundles(resources)`             | Derive JS/CSS counts, sizes, largest, totals |
-| `classifyBundleKind(resource)`          | `'js'` \| `'css'` \| `null`                  |
-| `formatBundlesMarkdownSnippet(bundles)` | Markdown table hook for future reporters     |
+1. `initiatorType === 'xmlhttprequest'` → `xhr`
+2. `initiatorType === 'fetch'` → `fetch`
+3. Else if path matches `/api`, `/graphql`, `/rest/`, or `/vN/` **and** is not a static asset → `other`
+4. Otherwise → not an API
 
-## Errors
+Static asset extensions (`.js`, `.css`, images, fonts, …) are never classified as APIs.
 
-| Class                         | Code                      |
-| ----------------------------- | ------------------------- |
-| `AlreadyStartedError`         | `ALREADY_STARTED`         |
-| `NotStartedError`             | `NOT_STARTED`             |
-| `UnsupportedEnvironmentError` | `UNSUPPORTED_ENVIRONMENT` |
-| `BenchmarkError`              | base class                |
+HTTP `responseStatus` is collected when Resource Timing exposes it (not available in all browsers).
 
-## BenchmarkResult (schema `1.1.0`)
+## BenchmarkResult (schema `1.2.0`)
+
+Adds:
 
 ```ts
-{
-  schemaVersion: '1.1.0',
-  meta: {
-    createdAt: string,
-    durationMs: number,
-    warnings: string[],
-    userAgent?: string,
-    url?: string,
-    title?: string,
-  },
-  navigation?: NavigationTimingSummary,
-  paint?: { firstPaint: number|null, firstContentfulPaint: number|null },
-  resources: ResourceEntryNormalized[],
-  bundles: {
-    js: { count, transferSize, encodedBodySize, decodedBodySize },
-    css: { count, transferSize, encodedBodySize, decodedBodySize },
-    totals: { count, transferSize, encodedBodySize, decodedBodySize },
-    largest: { name, kind: 'js'|'css', transferSize, encodedBodySize, decodedBodySize } | null,
-    unknownSizeCount: number,
-  },
+network: {
+  count, fetchCount, xhrCount, otherCount,
+  totals: { duration, transferSize, encodedBodySize, decodedBodySize },
+  slowest: NetworkApiSummary | null,
+  largest: NetworkApiSummary | null,
+  statusCounts: Record<string, number>,
+  unknownStatusCount: number,
 }
 ```
 
-Size fields of `0` are common for cross-origin resources without `Timing-Allow-Origin`. Those resources still count toward `count` / `unknownSizeCount`.
+`resources[]` may include optional `responseStatus`.
 
-## Not in Phase 3
+## Not in Phase 4
 
-- `startNavigation` / `stopNavigation` (Phase 5)
-- Network / cache analyzers (Phases 4, 6)
+- SPA `startNavigation` / `stopNavigation` (Phase 5)
+- Cache / compression analyzers (Phase 6)
 - Full Markdown / Notion / compare reporters (Phases 7–8)

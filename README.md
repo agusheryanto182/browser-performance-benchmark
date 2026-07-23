@@ -11,10 +11,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 0     | Architecture & engineering design | Approved                         |
 | 1     | Project initialization            | Approved                         |
 | 2     | Core Benchmark Engine             | Approved                         |
-| 3     | Bundle Analyzer                   | **Complete — awaiting approval** |
-| 4+    | Network, cache, reports, adapters | Not started                      |
+| 3     | Bundle Analyzer                   | Approved                         |
+| 4     | Network Analyzer                  | **Complete — awaiting approval** |
+| 5+    | SPA nav, cache, reports, adapters | Not started                      |
 
-Phase 3 adds JS/CSS bundle analysis (`result.bundles`) on top of the Phase 2 engine.
+Phase 4 adds API-oriented network analysis (`result.network`) on top of collection + bundles.
 
 ## Requirements
 
@@ -50,7 +51,7 @@ const bench = createBenchmark()
 bench.start()
 // ... interact with the page ...
 const result = bench.stop()
-console.log(result.meta, result.bundles, result.resources.length)
+console.log(result.meta, result.bundles, result.network)
 bench.downloadJSON('benchmark-result.json', result)
 ```
 
@@ -60,6 +61,7 @@ bench.downloadJSON('benchmark-result.json', result)
 node packages/core/examples/phase1-metadata.mjs
 node packages/core/examples/phase2-start-stop.mjs
 node packages/core/examples/phase3-bundles.mjs
+node packages/core/examples/phase4-network.mjs
 ```
 
 ## Workspace layout
