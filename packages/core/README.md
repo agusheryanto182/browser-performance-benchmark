@@ -4,18 +4,40 @@ Core library for browser-native performance benchmarking.
 
 ## Phase status
 
-**Phase 1 — project initialization only.**
-
-This package currently exports metadata helpers. Benchmark collection APIs are not implemented yet.
+**Phase 2 — Core Benchmark Engine**
 
 ```js
-import { VERSION, PACKAGE_NAME, PHASE, PHASE_STATUS } from 'browser-performance-benchmark'
+import { createBenchmark } from 'browser-performance-benchmark'
 
-console.log(VERSION, PHASE, PHASE_STATUS)
+const bench = createBenchmark()
+bench.start()
+// ... page activity ...
+const result = bench.stop()
+console.log(bench.toJSON(result))
+// In a browser:
+// bench.downloadJSON('result.json', result)
 ```
+
+## Public exports (Phase 2)
+
+| Export                      | Description                                 |
+| --------------------------- | ------------------------------------------- |
+| `createBenchmark(options?)` | Factory for an isolated instance            |
+| `PerformanceBenchmark`      | Instance class                              |
+| `SCHEMA_VERSION`            | Result schema version (`1.0.0`)             |
+| `VERSION` / `PHASE` / …     | Package metadata                            |
+| Typed errors                | `AlreadyStartedError`, `NotStartedError`, … |
+
+### Instance methods
+
+- `start(options?)` / `stop()` → `BenchmarkResult`
+- `getState()` / `getLastResult()` / `reset()`
+- `toJSON(result?, pretty?)` / `downloadJSON(filename?, result?)`
 
 ## Coming next
 
-- Phase 2: `createBenchmark()`, `start()`, `stop()`, Navigation/Paint/Resource timing, JSON export
+- Phase 3: Bundle analyzer
+- Phase 4: Network analyzer
+- Phase 5: SPA `startNavigation` / `stopNavigation`
 
-See the repository root README and `docs/` for architecture and roadmap.
+See the repository `docs/` for architecture and schema details.

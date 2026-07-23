@@ -1,57 +1,66 @@
-# Manual Testing Guide — Phase 1
-
-Phase 1 has no browser benchmark UI. Manual checks focus on tooling.
+# Manual Testing Guide
 
 ## Prerequisites
 
 - Node.js 20+
 - npm 10+
+- Modern browser (Chrome/Edge/Firefox/Safari) for in-page checks
 
-## Checklist
+## Automated gate
 
-1. Install dependencies
+```bash
+npm install
+npm run check
+```
 
-   ```bash
-   npm install
-   ```
+Expect: Prettier, ESLint, JSDoc typecheck, and Vitest coverage (≥90%) all pass.
 
-2. Run the full quality gate
+## Phase 2 — Node examples
 
-   ```bash
-   npm run check
-   npm run typecheck:jsdoc
-   ```
+```bash
+node packages/core/examples/phase1-metadata.mjs
+node packages/core/examples/phase2-start-stop.mjs
+```
 
-   Expect: Prettier check, ESLint, Vitest coverage, and JSDoc typecheck all pass.
+`phase2-start-stop.mjs` exercises `start()` / `stop()` / `toJSON()`. In Node you may see warnings and empty timings — that is expected without a real page timeline.
 
-3. Run the metadata example
+## Phase 2 — Browser smoke
 
-   ```bash
-   node packages/core/examples/phase1-metadata.mjs
-   ```
+1. Open an authenticated app page (or any page you can instrument).
+2. Load the core module (temporary: copy/`import` from your bundler, or paste via a local ESM server).
+3. Run:
 
-   Expect output similar to:
+```js
+import { createBenchmark } from 'browser-performance-benchmark'
 
-   ```text
-   browser-performance-benchmark@0.1.0
-   Phase 1: Phase 1 complete: ...
-   ```
+const bench = createBenchmark()
+bench.start()
+// reload resources / wait a moment
+const result = bench.stop()
+console.table(result.resources.slice(0, 10))
+console.log(result.navigation, result.paint, result.meta.warnings)
+bench.downloadJSON('benchmark-result.json', result)
+```
 
-4. Confirm reserved folders exist
+### Expected
 
-   - `packages/core/src/collectors`
-   - `packages/core/src/analyzers`
-   - `packages/core/src/engine`
-   - `adapters/bookmarklet` (and siblings)
+| Check                    | Expected                                    |
+| ------------------------ | ------------------------------------------- |
+| `getState()` after start | `'collecting'`                              |
+| `stop()` result          | `schemaVersion === '1.0.0'`                 |
+| `navigation`             | Present on full page loads when API exists  |
+| `paint`                  | FP/FCP when paint entries exist             |
+| `resources`              | One or more entries after network activity  |
+| Missing API              | Warning string in `meta.warnings`, no throw |
+| Double `start()`         | Throws `AlreadyStartedError`                |
 
-5. Confirm docs are readable
+### Actual
 
-   - `README.md`
-   - `docs/architecture/overview.md`
-   - `docs/PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md`
+Record your browser/OS and outcomes when validating a release.
 
-## Out of scope for Phase 1
+## Out of scope (later phases)
 
-- Starting/stopping benchmarks in a browser
-- Collecting Performance entries
-- Generating Markdown/JSON performance reports
+- SPA `startNavigation` / `stopNavigation`
+- Bundle / network / cache analyzers
+- Markdown / Notion / compare reports
+- Bookmarklet / extension packaging

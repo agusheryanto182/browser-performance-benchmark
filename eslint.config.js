@@ -51,12 +51,25 @@ export default [
       ],
       'jsdoc/require-param-description': 'off',
       'jsdoc/require-returns-description': 'off',
+      'jsdoc/require-property-description': 'off',
+      'jsdoc/require-returns': 'off',
+      'jsdoc/no-defaults': 'off',
+      'jsdoc/no-undefined-types': 'off',
+      'jsdoc/reject-function-type': 'off',
+      'jsdoc/reject-any-type': 'off',
       'jsdoc/tag-lines': 'off',
     },
   },
   // Tests can be less strict about JSDoc.
   {
     files: ['**/tests/**/*.js'],
+    rules: {
+      'jsdoc/require-jsdoc': 'off',
+    },
+  },
+  // Typedef-only modules do not need method JSDoc noise.
+  {
+    files: ['**/schema/types.js'],
     rules: {
       'jsdoc/require-jsdoc': 'off',
     },

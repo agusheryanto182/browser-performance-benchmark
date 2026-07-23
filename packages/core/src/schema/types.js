@@ -1,0 +1,64 @@
+/**
+ * JSDoc typedefs for Phase 2 result documents.
+ * Kept as a types-only module (no runtime exports required).
+ *
+ * @typedef {object} BenchmarkMeta
+ * @property {string} createdAt ISO timestamp when stop() produced the snapshot.
+ * @property {number} durationMs Elapsed collection time in milliseconds.
+ * @property {string[]} warnings Non-fatal collection issues.
+ * @property {string} [userAgent]
+ * @property {string} [url]
+ * @property {string} [title]
+ *
+ * @typedef {object} NavigationTimingSummary
+ * @property {number|null} startTime
+ * @property {number|null} duration
+ * @property {number|null} unloadEventStart
+ * @property {number|null} unloadEventEnd
+ * @property {number|null} redirectStart
+ * @property {number|null} redirectEnd
+ * @property {number|null} fetchStart
+ * @property {number|null} domainLookupStart
+ * @property {number|null} domainLookupEnd
+ * @property {number|null} connectStart
+ * @property {number|null} connectEnd
+ * @property {number|null} secureConnectionStart
+ * @property {number|null} requestStart
+ * @property {number|null} responseStart
+ * @property {number|null} responseEnd
+ * @property {number|null} domInteractive
+ * @property {number|null} domContentLoadedEventStart
+ * @property {number|null} domContentLoadedEventEnd
+ * @property {number|null} domComplete
+ * @property {number|null} loadEventStart
+ * @property {number|null} loadEventEnd
+ * @property {string|null} type
+ * @property {number|null} transferSize
+ * @property {number|null} encodedBodySize
+ * @property {number|null} decodedBodySize
+ *
+ * @typedef {object} PaintTimingSummary
+ * @property {number|null} firstPaint
+ * @property {number|null} firstContentfulPaint
+ *
+ * @typedef {object} ResourceEntryNormalized
+ * @property {string} name
+ * @property {string} initiatorType
+ * @property {number} startTime
+ * @property {number} duration
+ * @property {number} transferSize
+ * @property {number} encodedBodySize
+ * @property {number} decodedBodySize
+ * @property {number} fetchStart
+ * @property {number} responseEnd
+ * @property {string} [nextHopProtocol]
+ *
+ * @typedef {object} BenchmarkResult
+ * @property {string} schemaVersion
+ * @property {BenchmarkMeta} meta
+ * @property {NavigationTimingSummary} [navigation]
+ * @property {PaintTimingSummary} [paint]
+ * @property {ResourceEntryNormalized[]} resources
+ */
+
+export {}

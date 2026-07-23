@@ -1,9 +1,9 @@
 /**
  * Package metadata for the core library.
- * Phase 1 ships metadata only. Benchmark APIs arrive in Phase 2+.
+ * Keep VERSION in sync with packages/core/package.json.
  */
 
-/** Current library SemVer. Keep in sync with packages/core/package.json. */
+/** Current library SemVer. */
 export const VERSION = '0.1.0'
 
 /**
@@ -14,12 +14,11 @@ export const PACKAGE_NAME = 'browser-performance-benchmark'
 
 /**
  * Implementation phase marker.
- * Helps tests and docs assert scaffolding state.
  */
-export const PHASE = 1
+export const PHASE = 2
 
 /**
  * Short description of what this phase includes.
  */
 export const PHASE_STATUS =
-  'Phase 1 complete: project scaffolding only. No benchmark collection logic yet.'
+  'Phase 2: core benchmark engine with start/stop, Navigation/Paint/Resource Timing, and JSON export.'

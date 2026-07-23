@@ -1,0 +1,188 @@
+import {
+  hasPerformance,
+  hasPerformanceObserver,
+  supportsEntryType,
+} from '../utils/featureDetect.js'
+import { maybeRedactUrl } from '../utils/redactUrl.js'
+import { readTimingNumber, readTimingString } from '../utils/timingFields.js'
+
+/**
+ * @param {*} entry
+ * @param {boolean} redactQueryParams
+ * @returns {import('../schema/types.js').ResourceEntryNormalized}
+ */
+export function normalizeResourceEntry(entry, redactQueryParams) {
+  const record = /** @type {Record<string, unknown>} */ (entry)
+  const rawName = typeof record.name === 'string' ? record.name : ''
+  return {
+    name: maybeRedactUrl(rawName, redactQueryParams),
+    initiatorType:
+      typeof record.initiatorType === 'string' && record.initiatorType
+        ? record.initiatorType
+        : 'other',
+    startTime: readTimingNumber(record, 'startTime') ?? 0,
+    duration: readTimingNumber(record, 'duration') ?? 0,
+    transferSize: readTimingNumber(record, 'transferSize') ?? 0,
+    encodedBodySize: readTimingNumber(record, 'encodedBodySize') ?? 0,
+    decodedBodySize: readTimingNumber(record, 'decodedBodySize') ?? 0,
+    fetchStart: readTimingNumber(record, 'fetchStart') ?? 0,
+    responseEnd: readTimingNumber(record, 'responseEnd') ?? 0,
+    nextHopProtocol: readTimingString(record, 'nextHopProtocol') || undefined,
+  }
+}
+
+/**
+ * Resource Timing collector with buffer + observer and a hard cap.
+ *
+ * @param {{ resourceBufferSize: number, redactQueryParams: boolean }} options
+ * @returns {{
+ *   start: (ctx: { warnings: string[] }) => void,
+ *   stop: (ctx: { warnings: string[] }) => import('../schema/types.js').ResourceEntryNormalized[],
+ *   reset: () => void,
+ * }}
+ */
+export function createResourceCollector(options) {
+  /** @type {PerformanceObserver|null} */
+  let observer = null
+  /** @type {import('../schema/types.js').ResourceEntryNormalized[]} */
+  const resources = []
+  /** @type {string[]} */
+  const localWarnings = []
+  const seen = new Set()
+
+  /**
+   * @param {*} entry
+   */
+  function pushEntry(entry) {
+    const record = /** @type {Record<string, unknown>} */ (entry)
+    const key = `${record.name}|${record.startTime}|${record.duration}|${record.transferSize}`
+    if (seen.has(key)) {
+      return
+    }
+    seen.add(key)
+
+    resources.push(normalizeResourceEntry(record, options.redactQueryParams))
+
+    // Drop oldest when over cap.
+    while (resources.length > options.resourceBufferSize) {
+      const removed = resources.shift()
+      if (removed) {
+        seen.delete(
+          `${removed.name}|${removed.startTime}|${removed.duration}|${removed.transferSize}`,
+        )
+      }
+    }
+  }
+
+  /**
+   * @param {PerformanceObserverEntryList} list
+   */
+  function ingestList(list) {
+    const entries = typeof list.getEntries === 'function' ? list.getEntries() : []
+    for (const entry of entries) {
+      pushEntry(entry)
+    }
+  }
+
+  /**
+   * @param {{ warnings: string[] }} ctx
+   */
+  function start(ctx) {
+    if (!hasPerformance()) {
+      ctx.warnings.push('Resource Timing unavailable: performance missing.')
+      return
+    }
+
+    if (typeof performance.getEntriesByType === 'function') {
+      try {
+        for (const entry of performance.getEntriesByType('resource')) {
+          pushEntry(entry)
+        }
+      } catch (error) {
+        localWarnings.push(
+          `Resource Timing buffer read failed: ${error instanceof Error ? error.message : String(error)}`,
+        )
+      }
+    }
+
+    // Best-effort buffer size hint when supported.
+    if (typeof performance.setResourceTimingBufferSize === 'function') {
+      try {
+        performance.setResourceTimingBufferSize(options.resourceBufferSize)
+      } catch {
+        // optional
+      }
+    }
+
+    if (!hasPerformanceObserver() || !supportsEntryType('resource')) {
+      return
+    }
+
+    try {
+      observer = new PerformanceObserver((list) => {
+        ingestList(list)
+      })
+      observer.observe({ type: 'resource', buffered: true })
+    } catch {
+      try {
+        observer = new PerformanceObserver((list) => {
+          ingestList(list)
+        })
+        observer.observe({ entryTypes: ['resource'] })
+      } catch (error) {
+        localWarnings.push(
+          `Resource PerformanceObserver unsupported: ${error instanceof Error ? error.message : String(error)}`,
+        )
+        observer = null
+      }
+    }
+  }
+
+  /**
+   * @param {{ warnings: string[] }} ctx
+   * @returns {import('../schema/types.js').ResourceEntryNormalized[]}
+   */
+  function stop(ctx) {
+    if (observer) {
+      try {
+        observer.disconnect()
+      } catch {
+        // ignore
+      }
+      observer = null
+    }
+
+    // Final flush from the performance timeline.
+    if (typeof performance?.getEntriesByType === 'function') {
+      try {
+        for (const entry of performance.getEntriesByType('resource')) {
+          pushEntry(entry)
+        }
+      } catch {
+        // ignore
+      }
+    }
+
+    for (const warning of localWarnings) {
+      ctx.warnings.push(warning)
+    }
+
+    return [...resources]
+  }
+
+  function reset() {
+    if (observer) {
+      try {
+        observer.disconnect()
+      } catch {
+        // ignore
+      }
+      observer = null
+    }
+    resources.length = 0
+    seen.clear()
+    localWarnings.length = 0
+  }
+
+  return { start, stop, reset }
+}

@@ -6,9 +6,9 @@ Verification Gate: see section in `SKILL.md`
 
 ## Current repo state
 
-- Phase 0 design approved; Phase 1 scaffolding present
-- Core exports metadata only (`VERSION`, `PACKAGE_NAME`, `PHASE`, `PHASE_STATUS`) until Phase 2
-- Quality via root scripts; CI: `.github/workflows/ci.yml` (format, lint, `test:coverage`)
+- Phase 0–1 approved; Phase 2 core engine implemented (awaiting Verification Gate + approval)
+- Core exports `createBenchmark`, lifecycle APIs, schema `1.0.0`, JSON helpers
+- Quality via root scripts; CI: format, lint, typecheck, coverage
 - No `npm run build` yet (plain ESM core)
 
 ## Phases
