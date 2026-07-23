@@ -10,16 +10,16 @@ Lifecycle + Navigation/Paint/Resource collection + JSON export.
 
 ## Deliverables
 
-| Deliverable | Location |
-| --- | --- |
-| Factory + facade | `packages/core/src/api/createBenchmark.js` |
-| Engine | `packages/core/src/engine/BenchmarkEngine.js` |
-| Collectors | `packages/core/src/collectors/*` |
-| Schema v1.0.0 | `packages/core/src/schema/*` |
-| Errors | `packages/core/src/errors/*` |
-| JSON download | `packages/core/src/browserIo/downloadJson.js` |
-| Tests | `packages/core/tests/unit/*`, `tests/integration/*` |
-| Example | `packages/core/examples/phase2-start-stop.mjs` |
+| Deliverable      | Location                                            |
+| ---------------- | --------------------------------------------------- |
+| Factory + facade | `packages/core/src/api/createBenchmark.js`          |
+| Engine           | `packages/core/src/engine/BenchmarkEngine.js`       |
+| Collectors       | `packages/core/src/collectors/*`                    |
+| Schema v1.0.0    | `packages/core/src/schema/*`                        |
+| Errors           | `packages/core/src/errors/*`                        |
+| JSON download    | `packages/core/src/browserIo/downloadJson.js`       |
+| Tests            | `packages/core/tests/unit/*`, `tests/integration/*` |
+| Example          | `packages/core/examples/phase2-start-stop.mjs`      |
 
 ## Acceptance criteria
 
@@ -44,14 +44,14 @@ node packages/core/examples/phase2-start-stop.mjs
 
 ## Verification Report (2026-07-24)
 
-| Step | Command | Result |
-| --- | --- | --- |
-| Format | `npm run format:check` | pass |
-| Lint | `npm run lint` | pass |
-| JSDoc | `npm run typecheck:jsdoc` | pass |
-| Coverage | `npm run test:coverage` | pass — ~99% lines, ~91% branches, ~96% functions |
-| Tests | `npm test` | pass — 45 tests |
-| Build | n/a | skipped (no build script) |
-| Smoke | `node packages/core/examples/phase2-start-stop.mjs` | pass — schema 1.0.0 JSON emitted |
+| Step     | Command                                             | Result                                           |
+| -------- | --------------------------------------------------- | ------------------------------------------------ |
+| Format   | `npm run format:check`                              | pass                                             |
+| Lint     | `npm run lint`                                      | pass                                             |
+| JSDoc    | `npm run typecheck:jsdoc`                           | pass                                             |
+| Coverage | `npm run test:coverage`                             | pass — ~99% lines, ~91% branches, ~96% functions |
+| Tests    | `npm test`                                          | pass — 45 tests                                  |
+| Build    | n/a                                                 | skipped (no build script)                        |
+| Smoke    | `node packages/core/examples/phase2-start-stop.mjs` | pass — schema 1.0.0 JSON emitted                 |
 
 **Gate:** PASSED
