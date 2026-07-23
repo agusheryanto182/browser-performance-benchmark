@@ -17,13 +17,13 @@ import {
   sampleResourceEntry,
 } from '../helpers/performanceMock.js'
 
-describe('core public exports (Phase 2)', () => {
+describe('core public exports (Phase 3)', () => {
   it('exposes package metadata and schema version', () => {
     expect(VERSION).toBe('0.1.0')
     expect(PACKAGE_NAME).toBe('browser-performance-benchmark')
-    expect(PHASE).toBe(2)
-    expect(PHASE_STATUS).toMatch(/Phase 2/i)
-    expect(SCHEMA_VERSION).toBe('1.0.0')
+    expect(PHASE).toBe(3)
+    expect(PHASE_STATUS).toMatch(/Phase 3/i)
+    expect(SCHEMA_VERSION).toBe('1.1.0')
   })
 
   it('exports createBenchmark factory', () => {
@@ -56,13 +56,15 @@ describe('createBenchmark lifecycle', () => {
 
     const result = bench.stop()
     expect(bench.getState()).toBe('idle')
-    expect(result.schemaVersion).toBe('1.0.0')
+    expect(result.schemaVersion).toBe('1.1.0')
     expect(result.meta.durationMs).toBeGreaterThanOrEqual(0)
     expect(result.navigation?.domComplete).toBe(1100)
     expect(result.paint?.firstPaint).toBe(90)
     expect(result.paint?.firstContentfulPaint).toBe(110)
     expect(result.resources).toHaveLength(1)
     expect(result.resources[0].name).toContain('app.js')
+    expect(result.bundles.js.count).toBe(1)
+    expect(result.bundles.largest?.name).toContain('app.js')
     expect(bench.getLastResult()).toBe(result)
   })
 
@@ -135,7 +137,7 @@ describe('createBenchmark lifecycle', () => {
 
     const json = bench.toJSON(result, false)
     const parsed = JSON.parse(json)
-    expect(parsed.schemaVersion).toBe('1.0.0')
+    expect(parsed.schemaVersion).toBe('1.1.0')
   })
 
   it('throws when toJSON has no result', () => {

@@ -4,24 +4,21 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 2 — Core Benchmark Engine**
+**Phase 3 — Bundle Analyzer**
 
 Implemented:
 
-- `createBenchmark()` / `PerformanceBenchmark` facade (`src/api`)
-- `BenchmarkEngine` lifecycle (`src/engine`)
-- Collectors: navigation, paint, resource (`src/collectors`)
-- Schema `1.0.0` builder (`src/schema`)
-- Typed errors (`src/errors`)
-- JSON download helper (`src/browserIo`)
+- Phase 2 engine + collectors
+- Pure `analyzeBundles` / `formatBundlesMarkdownSnippet` (`src/analyzers`)
+- `BenchmarkResult.bundles` (schema `1.1.0`)
 
-Not yet: SPA navigation API, analyzers, compare, Markdown/Notion reporters, adapters.
+Not yet: network/cache analyzers, SPA navigation API, compare, full reporters, adapters.
 
 ## Dependency direction
 
 ```text
 adapters → packages/core public API → engine → collectors
-                                      ↘ (future analyzers / navigation)
+                                      ↘ analyzers
                          api → browserIo (download)
                          api → schema / errors / utils
 ```
@@ -29,12 +26,13 @@ adapters → packages/core public API → engine → collectors
 Rules:
 
 1. Core never imports adapters.
-2. Collectors emit normalized raw data only (no bundle/network summaries yet).
-3. `stop()` returns a deep-frozen snapshot.
+2. Collectors emit normalized raw data only.
+3. Analyzers are pure functions over collected data.
+4. `stop()` returns a deep-frozen snapshot including `bundles`.
 
 ## Result schema
 
-`schemaVersion: "1.0.0"` — see [public-api.md](../api/public-api.md).
+`schemaVersion: "1.1.0"` — see [public-api.md](../api/public-api.md).
 
 ## Related ADRs
 

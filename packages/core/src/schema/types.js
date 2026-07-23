@@ -1,5 +1,5 @@
 /**
- * JSDoc typedefs for Phase 2 result documents.
+ * JSDoc typedefs for result documents.
  * Kept as a types-only module (no runtime exports required).
  *
  * @typedef {object} BenchmarkMeta
@@ -53,12 +53,33 @@
  * @property {number} responseEnd
  * @property {string} [nextHopProtocol]
  *
+ * @typedef {object} BundleSizeTotals
+ * @property {number} count
+ * @property {number} transferSize
+ * @property {number} encodedBodySize
+ * @property {number} decodedBodySize
+ *
+ * @typedef {object} BundleLargest
+ * @property {string} name
+ * @property {'js'|'css'} kind
+ * @property {number} transferSize
+ * @property {number} encodedBodySize
+ * @property {number} decodedBodySize
+ *
+ * @typedef {object} BundleAnalysis
+ * @property {BundleSizeTotals} js
+ * @property {BundleSizeTotals} css
+ * @property {BundleSizeTotals} totals
+ * @property {BundleLargest|null} largest
+ * @property {number} unknownSizeCount Resources classified as JS/CSS with all sizes 0.
+ *
  * @typedef {object} BenchmarkResult
  * @property {string} schemaVersion
  * @property {BenchmarkMeta} meta
  * @property {NavigationTimingSummary} [navigation]
  * @property {PaintTimingSummary} [paint]
  * @property {ResourceEntryNormalized[]} resources
+ * @property {BundleAnalysis} bundles
  */
 
 export {}

@@ -1,6 +1,6 @@
 # Public API
 
-Phase 2 ships the core lifecycle and JSON export. Later phases add SPA navigation, analyzers, compare, and Markdown/Notion reporters.
+Phase 3 adds pure bundle analysis on top of the Phase 2 lifecycle and JSON export.
 
 ## Package metadata
 
@@ -8,9 +8,9 @@ Phase 2 ships the core lifecycle and JSON export. Later phases add SPA navigatio
 | ---------------------- | -------- | ------------------------------------------ |
 | `VERSION`              | `string` | Package SemVer                             |
 | `PACKAGE_NAME`         | `string` | Package name                               |
-| `PHASE`                | `number` | Current implementation phase (`2`)         |
+| `PHASE`                | `number` | Current implementation phase (`3`)         |
 | `PHASE_STATUS`         | `string` | Human-readable phase status                |
-| `SCHEMA_VERSION`       | `string` | `BenchmarkResult` schema version (`1.0.0`) |
+| `SCHEMA_VERSION`       | `string` | `BenchmarkResult` schema version (`1.1.0`) |
 | `DEFAULT_RESOURCE_CAP` | `number` | Default resource entry cap (`1000`)        |
 
 ## Factory
@@ -29,15 +29,23 @@ const bench = createBenchmark({
 
 ## Instance methods
 
-| Method                             | Description                                                                   |
-| ---------------------------------- | ----------------------------------------------------------------------------- |
-| `start(options?)`                  | Begin collection. Throws `AlreadyStartedError` if already collecting.         |
-| `stop()`                           | Stop and return a frozen `BenchmarkResult`. Throws `NotStartedError` if idle. |
-| `getState()`                       | `'idle'` \| `'collecting'`                                                    |
-| `getLastResult()`                  | Last `stop()` result or `null`                                                |
-| `reset()`                          | Abort in-progress collection without a result                                 |
-| `toJSON(result?, pretty?)`         | Serialize result (defaults to last result)                                    |
-| `downloadJSON(filename?, result?)` | Browser-only Blob download                                                    |
+| Method                             | Description                                                           |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `start(options?)`                  | Begin collection. Throws `AlreadyStartedError` if already collecting. |
+| `stop()`                           | Stop and return a frozen `BenchmarkResult` (includes `bundles`).      |
+| `getState()`                       | `'idle'` \| `'collecting'`                                            |
+| `getLastResult()`                  | Last `stop()` result or `null`                                        |
+| `reset()`                          | Abort in-progress collection without a result                         |
+| `toJSON(result?, pretty?)`         | Serialize result (defaults to last result)                            |
+| `downloadJSON(filename?, result?)` | Browser-only Blob download                                            |
+
+## Pure analyzers (Phase 3)
+
+| Export                                  | Description                                  |
+| --------------------------------------- | -------------------------------------------- |
+| `analyzeBundles(resources)`             | Derive JS/CSS counts, sizes, largest, totals |
+| `classifyBundleKind(resource)`          | `'js'` \| `'css'` \| `null`                  |
+| `formatBundlesMarkdownSnippet(bundles)` | Markdown table hook for future reporters     |
 
 ## Errors
 
@@ -48,11 +56,11 @@ const bench = createBenchmark({
 | `UnsupportedEnvironmentError` | `UNSUPPORTED_ENVIRONMENT` |
 | `BenchmarkError`              | base class                |
 
-## BenchmarkResult (schema `1.0.0`)
+## BenchmarkResult (schema `1.1.0`)
 
 ```ts
 {
-  schemaVersion: '1.0.0',
+  schemaVersion: '1.1.0',
   meta: {
     createdAt: string,
     durationMs: number,
@@ -64,13 +72,20 @@ const bench = createBenchmark({
   navigation?: NavigationTimingSummary,
   paint?: { firstPaint: number|null, firstContentfulPaint: number|null },
   resources: ResourceEntryNormalized[],
+  bundles: {
+    js: { count, transferSize, encodedBodySize, decodedBodySize },
+    css: { count, transferSize, encodedBodySize, decodedBodySize },
+    totals: { count, transferSize, encodedBodySize, decodedBodySize },
+    largest: { name, kind: 'js'|'css', transferSize, encodedBodySize, decodedBodySize } | null,
+    unknownSizeCount: number,
+  },
 }
 ```
 
-Missing browser APIs produce `meta.warnings` and omit the related section (or empty `resources`).
+Size fields of `0` are common for cross-origin resources without `Timing-Allow-Origin`. Those resources still count toward `count` / `unknownSizeCount`.
 
-## Not in Phase 2
+## Not in Phase 3
 
 - `startNavigation` / `stopNavigation` (Phase 5)
-- Bundle / network / cache analyzers (Phases 3–6)
-- `compare`, Markdown / Notion reporters (Phases 7–8)
+- Network / cache analyzers (Phases 4, 6)
+- Full Markdown / Notion / compare reporters (Phases 7–8)

@@ -1,17 +1,26 @@
 import { SCHEMA_VERSION } from './constants.js'
+import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 
 /**
- * Build a Phase 2 BenchmarkResult snapshot.
- * Later phases may add optional sections without breaking this shape.
+ * Build a BenchmarkResult snapshot (schema 1.1.0+).
  *
  * @param {object} params
  * @param {import('./types.js').BenchmarkMeta} params.meta
  * @param {import('./types.js').NavigationTimingSummary|null} [params.navigation]
  * @param {import('./types.js').PaintTimingSummary|null} [params.paint]
  * @param {import('./types.js').ResourceEntryNormalized[]} [params.resources]
+ * @param {import('./types.js').BundleAnalysis|null} [params.bundles]
  * @returns {import('./types.js').BenchmarkResult}
  */
-export function buildBenchmarkResult({ meta, navigation = null, paint = null, resources = [] }) {
+export function buildBenchmarkResult({
+  meta,
+  navigation = null,
+  paint = null,
+  resources = [],
+  bundles = null,
+}) {
+  const resourceList = [...resources]
+
   /** @type {import('./types.js').BenchmarkResult} */
   const result = {
     schemaVersion: SCHEMA_VERSION,
@@ -20,7 +29,9 @@ export function buildBenchmarkResult({ meta, navigation = null, paint = null, re
       durationMs: meta.durationMs,
       warnings: [...(meta.warnings || [])],
     },
-    resources: [...resources],
+    resources: resourceList,
+    // Always include bundles (derive when caller omits them).
+    bundles: bundles || analyzeBundles(resourceList),
   }
 
   if (meta.userAgent !== undefined) {

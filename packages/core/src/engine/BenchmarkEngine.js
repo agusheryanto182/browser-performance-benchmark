@@ -1,5 +1,6 @@
 import { AlreadyStartedError, NotStartedError } from '../errors/index.js'
 import { buildBenchmarkResult } from '../schema/buildResult.js'
+import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 import {
   collectNavigationTiming,
   createPaintCollector,
@@ -116,6 +117,8 @@ export class BenchmarkEngine {
       resources = this._resourceCollector.stop({ warnings: this._warnings })
     }
 
+    const bundles = analyzeBundles(resources)
+
     const meta = {
       createdAt: new Date().toISOString(),
       durationMs,
@@ -139,6 +142,12 @@ export class BenchmarkEngine {
       meta.title = document.title
     }
 
+    if (bundles.unknownSizeCount > 0) {
+      meta.warnings.push(
+        `Bundle analysis: ${bundles.unknownSizeCount} JS/CSS resource(s) have unknown sizes (often cross-origin).`,
+      )
+    }
+
     const result = deepFreeze(
       buildBenchmarkResult({
         meta: {
@@ -152,6 +161,7 @@ export class BenchmarkEngine {
         navigation,
         paint,
         resources,
+        bundles,
       }),
     )
 

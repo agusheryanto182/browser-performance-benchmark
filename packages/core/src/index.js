@@ -1,8 +1,7 @@
 /**
  * Public entry point for the browser-performance-benchmark core package.
  *
- * Phase 2 exports the core lifecycle API and JSON helpers.
- * SPA navigation, analyzers, compare, and Markdown reports arrive in later phases.
+ * Phase 3 adds pure bundle analysis over Resource Timing entries.
  *
  * @module browser-performance-benchmark
  */
@@ -16,3 +15,8 @@ export {
   UnsupportedEnvironmentError,
 } from './errors/index.js'
 export { createBenchmark, PerformanceBenchmark } from './api/createBenchmark.js'
+export {
+  analyzeBundles,
+  classifyBundleKind,
+  formatBundlesMarkdownSnippet,
+} from './analyzers/index.js'

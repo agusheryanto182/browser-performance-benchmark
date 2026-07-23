@@ -10,10 +10,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | ----- | --------------------------------- | -------------------------------- |
 | 0     | Architecture & engineering design | Approved                         |
 | 1     | Project initialization            | Approved                         |
-| 2     | Core Benchmark Engine             | **Complete — awaiting approval** |
-| 3+    | Analyzers, reports, adapters      | Not started                      |
+| 2     | Core Benchmark Engine             | Approved                         |
+| 3     | Bundle Analyzer                   | **Complete — awaiting approval** |
+| 4+    | Network, cache, reports, adapters | Not started                      |
 
-Phase 2 provides `createBenchmark()`, `start()` / `stop()`, Navigation/Paint/Resource Timing collection, and JSON export.
+Phase 3 adds JS/CSS bundle analysis (`result.bundles`) on top of the Phase 2 engine.
 
 ## Requirements
 
@@ -49,7 +50,7 @@ const bench = createBenchmark()
 bench.start()
 // ... interact with the page ...
 const result = bench.stop()
-console.log(result.meta, result.navigation, result.paint, result.resources)
+console.log(result.meta, result.bundles, result.resources.length)
 bench.downloadJSON('benchmark-result.json', result)
 ```
 
@@ -58,6 +59,7 @@ bench.downloadJSON('benchmark-result.json', result)
 ```bash
 node packages/core/examples/phase1-metadata.mjs
 node packages/core/examples/phase2-start-stop.mjs
+node packages/core/examples/phase3-bundles.mjs
 ```
 
 ## Workspace layout

@@ -4,39 +4,32 @@ Core library for browser-native performance benchmarking.
 
 ## Phase status
 
-**Phase 2 — Core Benchmark Engine**
+**Phase 3 — Bundle Analyzer**
 
 ```js
-import { createBenchmark } from 'browser-performance-benchmark'
+import { createBenchmark, formatBundlesMarkdownSnippet } from 'browser-performance-benchmark'
 
 const bench = createBenchmark()
 bench.start()
-// ... page activity ...
 const result = bench.stop()
-console.log(bench.toJSON(result))
-// In a browser:
-// bench.downloadJSON('result.json', result)
+console.log(result.bundles)
+console.log(formatBundlesMarkdownSnippet(result.bundles))
 ```
 
-## Public exports (Phase 2)
+## Public exports
 
-| Export                      | Description                                 |
-| --------------------------- | ------------------------------------------- |
-| `createBenchmark(options?)` | Factory for an isolated instance            |
-| `PerformanceBenchmark`      | Instance class                              |
-| `SCHEMA_VERSION`            | Result schema version (`1.0.0`)             |
-| `VERSION` / `PHASE` / …     | Package metadata                            |
-| Typed errors                | `AlreadyStartedError`, `NotStartedError`, … |
-
-### Instance methods
-
-- `start(options?)` / `stop()` → `BenchmarkResult`
-- `getState()` / `getLastResult()` / `reset()`
-- `toJSON(result?, pretty?)` / `downloadJSON(filename?, result?)`
+| Export                                  | Description                                 |
+| --------------------------------------- | ------------------------------------------- |
+| `createBenchmark(options?)`             | Factory for an isolated instance            |
+| `PerformanceBenchmark`                  | Instance class                              |
+| `analyzeBundles(resources)`             | Pure JS/CSS size analysis                   |
+| `formatBundlesMarkdownSnippet(bundles)` | Markdown table hook                         |
+| `SCHEMA_VERSION`                        | Result schema version (`1.1.0`)             |
+| `VERSION` / `PHASE` / …                 | Package metadata                            |
+| Typed errors                            | `AlreadyStartedError`, `NotStartedError`, … |
 
 ## Coming next
 
-- Phase 3: Bundle analyzer
 - Phase 4: Network analyzer
 - Phase 5: SPA `startNavigation` / `stopNavigation`
 
