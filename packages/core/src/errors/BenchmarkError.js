@@ -47,3 +47,27 @@ export class UnsupportedEnvironmentError extends BenchmarkError {
     this.name = 'UnsupportedEnvironmentError'
   }
 }
+
+/** Thrown when startNavigation() is called while a segment is already open. */
+export class NavigationAlreadyStartedError extends BenchmarkError {
+  /**
+   * @param {string} [message]
+   */
+  constructor(
+    message = 'SPA navigation already started. Call stopNavigation() before starting another.',
+  ) {
+    super(message, 'NAVIGATION_ALREADY_STARTED')
+    this.name = 'NavigationAlreadyStartedError'
+  }
+}
+
+/** Thrown when stopNavigation() is called without an open segment. */
+export class NavigationNotStartedError extends BenchmarkError {
+  /**
+   * @param {string} [message]
+   */
+  constructor(message = 'SPA navigation has not been started. Call startNavigation() first.') {
+    super(message, 'NAVIGATION_NOT_STARTED')
+    this.name = 'NavigationNotStartedError'
+  }
+}

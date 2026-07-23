@@ -1,64 +1,68 @@
 # Public API
 
-Phase 4 adds pure network/API analysis on top of Phase 2–3 collection and bundle analysis.
+Phase 5 adds SPA navigation segment measurement on top of Phases 2–4.
 
 ## Package metadata
 
-| Export                 | Type     | Description                                |
-| ---------------------- | -------- | ------------------------------------------ |
-| `VERSION`              | `string` | Package SemVer                             |
-| `PACKAGE_NAME`         | `string` | Package name                               |
-| `PHASE`                | `number` | Current implementation phase (`4`)         |
-| `PHASE_STATUS`         | `string` | Human-readable phase status                |
-| `SCHEMA_VERSION`       | `string` | `BenchmarkResult` schema version (`1.2.0`) |
-| `DEFAULT_RESOURCE_CAP` | `number` | Default resource entry cap (`1000`)        |
+| Export           | Type     | Description |
+| ---------------- | -------- | ----------- |
+| `PHASE`          | `number` | `5`         |
+| `SCHEMA_VERSION` | `string` | `1.3.0`     |
 
-## Factory / instance methods
+## SPA navigation
 
-Unchanged from Phase 2: `createBenchmark`, `start`, `stop`, `toJSON`, `downloadJSON`, `getState`, `getLastResult`, `reset`.
+Requires an active `start()` session (ADR-0001).
 
-`stop()` now includes both `bundles` and `network`.
+```js
+const bench = createBenchmark()
+bench.start()
+bench.startNavigation('dashboard')
+// ... client-side route change / data loads ...
+const segment = bench.stopNavigation()
+const result = bench.stop()
+console.log(result.navigations)
+```
 
-## Pure analyzers
+| Method                    | Description                                                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `startNavigation(label?)` | Open a segment. Throws `NotStartedError` if idle; `NavigationAlreadyStartedError` if nested.                            |
+| `stopNavigation()`        | Close segment, attribute resources with `startTime` in `[start, end]`. Throws `NavigationNotStartedError` if none open. |
+| `getState()`              | `'idle'` \| `'collecting'` \| `'navigationCollecting'`                                                                  |
 
-| Export                                  | Phase | Description                                 |
-| --------------------------------------- | ----- | ------------------------------------------- |
-| `analyzeBundles(resources)`             | 3     | JS/CSS size analysis                        |
-| `formatBundlesMarkdownSnippet(bundles)` | 3     | Markdown table hook                         |
-| `analyzeNetwork(resources)`             | 4     | API-like request analysis                   |
-| `classifyNetworkKind(resource)`         | 4     | `'fetch'` \| `'xhr'` \| `'other'` \| `null` |
-| `formatNetworkMarkdownSnippet(network)` | 4     | Markdown summary hook                       |
+If `stop()` is called while a segment is open, the engine auto-closes it and adds a warning.
 
-### Network classification rules
-
-1. `initiatorType === 'xmlhttprequest'` → `xhr`
-2. `initiatorType === 'fetch'` → `fetch`
-3. Else if path matches `/api`, `/graphql`, `/rest/`, or `/vN/` **and** is not a static asset → `other`
-4. Otherwise → not an API
-
-Static asset extensions (`.js`, `.css`, images, fonts, …) are never classified as APIs.
-
-HTTP `responseStatus` is collected when Resource Timing exposes it (not available in all browsers).
-
-## BenchmarkResult (schema `1.2.0`)
-
-Adds:
+### NavigationSegmentResult
 
 ```ts
-network: {
-  count, fetchCount, xhrCount, otherCount,
-  totals: { duration, transferSize, encodedBodySize, decodedBodySize },
-  slowest: NetworkApiSummary | null,
-  largest: NetworkApiSummary | null,
-  statusCounts: Record<string, number>,
-  unknownStatusCount: number,
+{
+  label: string,
+  startTime: number,
+  endTime: number,
+  durationMs: number,
+  resources: ResourceEntryNormalized[],
+  bundles: BundleAnalysis,
+  network: NetworkAnalysis,
+  warnings: string[],
 }
 ```
 
-`resources[]` may include optional `responseStatus`.
+`BenchmarkResult.navigations` is always an array (possibly empty).
 
-## Not in Phase 4
+## Pure helpers
 
-- SPA `startNavigation` / `stopNavigation` (Phase 5)
-- Cache / compression analyzers (Phase 6)
+| Export                                              | Description                |
+| --------------------------------------------------- | -------------------------- |
+| `attributeResourcesInWindow(resources, start, end)` | Filter by startTime window |
+| `buildNavigationSegment(...)`                       | Build a segment object     |
+
+## Errors (Phase 5)
+
+| Class                           | Code                         |
+| ------------------------------- | ---------------------------- |
+| `NavigationAlreadyStartedError` | `NAVIGATION_ALREADY_STARTED` |
+| `NavigationNotStartedError`     | `NAVIGATION_NOT_STARTED`     |
+
+## Not in Phase 5
+
+- Cache / compression (Phase 6)
 - Full Markdown / Notion / compare reporters (Phases 7–8)

@@ -1,7 +1,13 @@
-import { AlreadyStartedError, NotStartedError } from '../errors/index.js'
+import {
+  AlreadyStartedError,
+  NavigationAlreadyStartedError,
+  NavigationNotStartedError,
+  NotStartedError,
+} from '../errors/index.js'
 import { buildBenchmarkResult } from '../schema/buildResult.js'
 import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
+import { buildNavigationSegment } from '../navigation/buildSegment.js'
 import {
   collectNavigationTiming,
   createPaintCollector,
@@ -10,8 +16,7 @@ import {
 import { deepFreeze, hasPerformance, resolveOptions } from '../utils/index.js'
 
 /**
- * Lifecycle orchestrator: idle → collecting → idle.
- * Collectors gather raw signals; this class assembles the snapshot.
+ * Lifecycle orchestrator: idle → collecting → (optional navigationCollecting) → idle.
  */
 export class BenchmarkEngine {
   /**
@@ -20,7 +25,7 @@ export class BenchmarkEngine {
   constructor(options = {}) {
     /** @type {import('../utils/options.js').BenchmarkOptions} */
     this._factoryOptions = { ...options }
-    /** @type {'idle'|'collecting'} */
+    /** @type {'idle'|'collecting'|'navigationCollecting'} */
     this._state = 'idle'
     /** @type {ReturnType<typeof resolveOptions>|null} */
     this._options = null
@@ -34,9 +39,13 @@ export class BenchmarkEngine {
     this._resourceCollector = null
     /** @type {string[]} */
     this._warnings = []
+    /** @type {import('../schema/types.js').NavigationSegmentResult[]} */
+    this._navigations = []
+    /** @type {{ label: string, startTime: number }|null} */
+    this._openNavigation = null
   }
 
-  /** @returns {'idle'|'collecting'} */
+  /** @returns {'idle'|'collecting'|'navigationCollecting'} */
   getState() {
     return this._state
   }
@@ -47,17 +56,17 @@ export class BenchmarkEngine {
   }
 
   /**
-   * Begin collection. Throws if already collecting.
-   *
    * @param {import('../utils/options.js').BenchmarkOptions} [options]
    */
   start(options = {}) {
-    if (this._state === 'collecting') {
+    if (this._state !== 'idle') {
       throw new AlreadyStartedError()
     }
 
     this._options = resolveOptions(this._factoryOptions, options)
     this._warnings = []
+    this._navigations = []
+    this._openNavigation = null
     this._paintCollector = null
     this._resourceCollector = null
 
@@ -87,13 +96,100 @@ export class BenchmarkEngine {
   }
 
   /**
-   * Stop collectors and return a frozen BenchmarkResult.
+   * Mark the start of an SPA navigation segment.
+   * Requires an active start() session (ADR-0001).
    *
+   * @param {string} [label]
+   * @returns {void}
+   */
+  startNavigation(label = '') {
+    if (this._state === 'idle') {
+      throw new NotStartedError(
+        'Benchmark has not been started. Call start() before startNavigation().',
+      )
+    }
+    if (this._openNavigation) {
+      throw new NavigationAlreadyStartedError()
+    }
+
+    const startTime =
+      hasPerformance() && typeof performance.now === 'function' ? performance.now() : Date.now()
+
+    this._openNavigation = { label, startTime }
+    this._state = 'navigationCollecting'
+
+    // Best-effort Performance marks for DevTools correlation.
+    if (hasPerformance() && typeof performance.mark === 'function') {
+      try {
+        performance.mark(`bpb-nav-start:${label || 'navigation'}`)
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  /**
+   * End the open SPA navigation segment and attribute in-window resources.
+   *
+   * @returns {import('../schema/types.js').NavigationSegmentResult}
+   */
+  stopNavigation() {
+    if (!this._openNavigation) {
+      throw new NavigationNotStartedError()
+    }
+
+    const endTime =
+      hasPerformance() && typeof performance.now === 'function' ? performance.now() : Date.now()
+
+    const { label, startTime } = this._openNavigation
+    const warnings = /** @type {string[]} */ ([])
+
+    /** @type {import('../schema/types.js').ResourceEntryNormalized[]} */
+    let resources = []
+    if (this._resourceCollector) {
+      resources = this._resourceCollector.snapshot()
+    } else {
+      warnings.push(
+        'SPA navigation: resource collector inactive; attributed resources will be empty.',
+      )
+    }
+
+    if (hasPerformance() && typeof performance.mark === 'function') {
+      try {
+        performance.mark(`bpb-nav-end:${label || 'navigation'}`)
+      } catch {
+        // ignore
+      }
+    }
+
+    const segment = buildNavigationSegment({
+      label,
+      startTime,
+      endTime,
+      resources,
+      warnings,
+    })
+
+    this._navigations.push(segment)
+    this._openNavigation = null
+    this._state = 'collecting'
+    return segment
+  }
+
+  /**
    * @returns {import('../schema/types.js').BenchmarkResult}
    */
   stop() {
-    if (this._state !== 'collecting' || !this._options || this._startedAt === null) {
+    if (this._state === 'idle' || !this._options || this._startedAt === null) {
       throw new NotStartedError('Benchmark has not been started. Call start() before stop().')
+    }
+
+    // Auto-close an open SPA segment so stop() remains safe.
+    if (this._openNavigation) {
+      this._warnings.push(
+        'SPA navigation was still open at stop(); stopNavigation() was applied automatically.',
+      )
+      this.stopNavigation()
     }
 
     const endedAt =
@@ -120,6 +216,7 @@ export class BenchmarkEngine {
 
     const bundles = analyzeBundles(resources)
     const network = analyzeNetwork(resources)
+    const navigations = [...this._navigations]
 
     const meta = {
       createdAt: new Date().toISOString(),
@@ -133,7 +230,6 @@ export class BenchmarkEngine {
       title: undefined,
     }
 
-    // Capture page context when running in a browser document.
     if (typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string') {
       meta.userAgent = navigator.userAgent
     }
@@ -171,6 +267,7 @@ export class BenchmarkEngine {
         resources,
         bundles,
         network,
+        navigations,
       }),
     )
 
@@ -180,12 +277,14 @@ export class BenchmarkEngine {
     this._options = null
     this._startedAt = null
     this._warnings = []
+    this._navigations = []
+    this._openNavigation = null
 
     return result
   }
 
   /**
-   * Clear active collectors without producing a result.
+   * Clear an in-progress session without producing a report.
    */
   reset() {
     this._cleanupCollectors()
@@ -193,6 +292,8 @@ export class BenchmarkEngine {
     this._options = null
     this._startedAt = null
     this._warnings = []
+    this._navigations = []
+    this._openNavigation = null
   }
 
   /**

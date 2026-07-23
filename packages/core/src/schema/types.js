@@ -100,6 +100,16 @@
  * @property {Record<string, number>} statusCounts
  * @property {number} unknownStatusCount
  *
+ * @typedef {object} NavigationSegmentResult
+ * @property {string} label
+ * @property {number} startTime
+ * @property {number} endTime
+ * @property {number} durationMs
+ * @property {ResourceEntryNormalized[]} resources
+ * @property {BundleAnalysis} bundles
+ * @property {NetworkAnalysis} network
+ * @property {string[]} warnings
+ *
  * @typedef {object} BenchmarkResult
  * @property {string} schemaVersion
  * @property {BenchmarkMeta} meta
@@ -108,6 +118,7 @@
  * @property {ResourceEntryNormalized[]} resources
  * @property {BundleAnalysis} bundles
  * @property {NetworkAnalysis} network
+ * @property {NavigationSegmentResult[]} navigations
  */
 
 export {}

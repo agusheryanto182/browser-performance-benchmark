@@ -1,7 +1,7 @@
 /**
  * Public entry point for the browser-performance-benchmark core package.
  *
- * Phase 4 adds pure network/API analysis over Resource Timing entries.
+ * Phase 5 adds SPA navigation segment measurement.
  *
  * @module browser-performance-benchmark
  */
@@ -13,6 +13,8 @@ export {
   AlreadyStartedError,
   NotStartedError,
   UnsupportedEnvironmentError,
+  NavigationAlreadyStartedError,
+  NavigationNotStartedError,
 } from './errors/index.js'
 export { createBenchmark, PerformanceBenchmark } from './api/createBenchmark.js'
 export {
@@ -23,3 +25,4 @@ export {
   classifyNetworkKind,
   formatNetworkMarkdownSnippet,
 } from './analyzers/index.js'
+export { attributeResourcesInWindow, buildNavigationSegment } from './navigation/index.js'

@@ -12,10 +12,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 1     | Project initialization            | Approved                         |
 | 2     | Core Benchmark Engine             | Approved                         |
 | 3     | Bundle Analyzer                   | Approved                         |
-| 4     | Network Analyzer                  | **Complete — awaiting approval** |
-| 5+    | SPA nav, cache, reports, adapters | Not started                      |
+| 4     | Network Analyzer                  | Approved                         |
+| 5     | SPA Navigation Benchmark          | **Complete — awaiting approval** |
+| 6+    | Cache, reports, adapters          | Not started                      |
 
-Phase 4 adds API-oriented network analysis (`result.network`) on top of collection + bundles.
+Phase 5 adds `startNavigation()` / `stopNavigation()` for SPA route transitions.
 
 ## Requirements
 
@@ -62,6 +63,7 @@ node packages/core/examples/phase1-metadata.mjs
 node packages/core/examples/phase2-start-stop.mjs
 node packages/core/examples/phase3-bundles.mjs
 node packages/core/examples/phase4-network.mjs
+node packages/core/examples/phase5-spa-navigation.mjs
 ```
 
 ## Workspace layout

@@ -1,33 +1,31 @@
 # browser-performance-benchmark (core)
 
-Core library for browser-native performance benchmarking.
-
 ## Phase status
 
-**Phase 4 — Network Analyzer**
+**Phase 5 — SPA Navigation Benchmark**
 
 ```js
-import { createBenchmark, formatNetworkMarkdownSnippet } from 'browser-performance-benchmark'
+import { createBenchmark } from 'browser-performance-benchmark'
 
 const bench = createBenchmark()
 bench.start()
+bench.startNavigation('checkout')
+// ... SPA route change ...
+const segment = bench.stopNavigation()
 const result = bench.stop()
-console.log(result.network)
-console.log(formatNetworkMarkdownSnippet(result.network))
+console.log(result.navigations)
 ```
 
-## Public exports
+## Key exports
 
-| Export                                            | Description |
-| ------------------------------------------------- | ----------- |
-| `createBenchmark(options?)`                       | Factory     |
-| `analyzeBundles` / `formatBundlesMarkdownSnippet` | Phase 3     |
-| `analyzeNetwork` / `formatNetworkMarkdownSnippet` | Phase 4     |
-| `SCHEMA_VERSION`                                  | `1.2.0`     |
+| Export                              | Description                                                          |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `createBenchmark`                   | Factory with `start` / `stop` / `startNavigation` / `stopNavigation` |
+| `analyzeBundles` / `analyzeNetwork` | Pure analyzers                                                       |
+| `SCHEMA_VERSION`                    | `1.3.0`                                                              |
 
 ## Coming next
 
-- Phase 5: SPA `startNavigation` / `stopNavigation`
 - Phase 6: Cache & compression
 
-See repository `docs/` for full API details.
+See repository `docs/api/public-api.md`.

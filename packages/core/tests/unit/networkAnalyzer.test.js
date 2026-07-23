@@ -140,6 +140,13 @@ describe('formatNetworkMarkdownSnippet', () => {
     expect(formatNetworkMarkdownSnippet(/** @type {any} */ (null))).toMatch(/No network analysis/)
     expect(formatNetworkMarkdownSnippet(analyzeNetwork([]))).toMatch(/No API-like requests/)
   })
+
+  it('notes unknown HTTP status when present', () => {
+    const md = formatNetworkMarkdownSnippet(
+      analyzeNetwork([resource({ name: 'https://example.test/api/a', duration: 12 })]),
+    )
+    expect(md).toMatch(/unknown HTTP status/i)
+  })
 })
 
 describe('normalizeResourceEntry responseStatus', () => {

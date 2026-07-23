@@ -5,6 +5,8 @@
 export {
   AlreadyStartedError,
   BenchmarkError,
+  NavigationAlreadyStartedError,
+  NavigationNotStartedError,
   NotStartedError,
   UnsupportedEnvironmentError,
 } from './BenchmarkError.js'

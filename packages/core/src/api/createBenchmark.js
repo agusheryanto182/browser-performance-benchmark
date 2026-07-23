@@ -4,7 +4,6 @@ import { downloadJsonFile } from '../browserIo/downloadJson.js'
 
 /**
  * Public facade wrapping BenchmarkEngine.
- * Keeps a stable instance API for consumers and future phases.
  */
 export class PerformanceBenchmark {
   /**
@@ -35,7 +34,26 @@ export class PerformanceBenchmark {
   }
 
   /**
-   * @returns {'idle'|'collecting'}
+   * Begin an SPA navigation segment (requires active start()).
+   *
+   * @param {string} [label]
+   * @returns {void}
+   */
+  startNavigation(label = '') {
+    this._engine.startNavigation(label)
+  }
+
+  /**
+   * End the open SPA navigation segment.
+   *
+   * @returns {import('../schema/types.js').NavigationSegmentResult}
+   */
+  stopNavigation() {
+    return this._engine.stopNavigation()
+  }
+
+  /**
+   * @returns {'idle'|'collecting'|'navigationCollecting'}
    */
   getState() {
     return this._engine.getState()
@@ -97,5 +115,4 @@ export function createBenchmark(options = {}) {
   return new PerformanceBenchmark(options)
 }
 
-// Re-export for typed consumers that import errors from the facade path.
 export { NotStartedError, UnsupportedEnvironmentError }

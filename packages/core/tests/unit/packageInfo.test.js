@@ -17,13 +17,13 @@ import {
   sampleResourceEntry,
 } from '../helpers/performanceMock.js'
 
-describe('core public exports (Phase 4)', () => {
+describe('core public exports (Phase 5)', () => {
   it('exposes package metadata and schema version', () => {
     expect(VERSION).toBe('0.1.0')
     expect(PACKAGE_NAME).toBe('browser-performance-benchmark')
-    expect(PHASE).toBe(4)
-    expect(PHASE_STATUS).toMatch(/Phase 4/i)
-    expect(SCHEMA_VERSION).toBe('1.2.0')
+    expect(PHASE).toBe(5)
+    expect(PHASE_STATUS).toMatch(/Phase 5/i)
+    expect(SCHEMA_VERSION).toBe('1.3.0')
   })
 
   it('exports createBenchmark factory', () => {
@@ -56,7 +56,7 @@ describe('createBenchmark lifecycle', () => {
 
     const result = bench.stop()
     expect(bench.getState()).toBe('idle')
-    expect(result.schemaVersion).toBe('1.2.0')
+    expect(result.schemaVersion).toBe('1.3.0')
     expect(result.meta.durationMs).toBeGreaterThanOrEqual(0)
     expect(result.navigation?.domComplete).toBe(1100)
     expect(result.paint?.firstPaint).toBe(90)
@@ -137,7 +137,7 @@ describe('createBenchmark lifecycle', () => {
 
     const json = bench.toJSON(result, false)
     const parsed = JSON.parse(json)
-    expect(parsed.schemaVersion).toBe('1.2.0')
+    expect(parsed.schemaVersion).toBe('1.3.0')
   })
 
   it('throws when toJSON has no result', () => {

@@ -6,8 +6,8 @@ Verification Gate: see section in `SKILL.md`
 
 ## Current repo state
 
-- Phases 0–3 approved; Phase 4 network analyzer implemented (awaiting Verification Gate + approval)
-- Core exports lifecycle APIs, bundle + network analyzers, schema `1.2.0`
+- Phases 0–4 approved; Phase 5 SPA navigation implemented (awaiting Verification Gate + approval)
+- Core exports lifecycle + SPA nav APIs, analyzers, schema `1.3.0`
 - Quality via root scripts; CI: format, lint, typecheck, coverage
 - No `npm run build` yet (plain ESM core)
 

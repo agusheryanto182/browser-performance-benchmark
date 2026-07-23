@@ -4,30 +4,30 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 4 — Network Analyzer**
+**Phase 5 — SPA Navigation Benchmark**
 
 Implemented:
 
-- Phase 2 engine + collectors
-- Phase 3 `analyzeBundles`
-- Phase 4 `analyzeNetwork` / `formatNetworkMarkdownSnippet`
-- `BenchmarkResult.network` (schema `1.2.0`)
+- Phases 2–4 engine, collectors, analyzers
+- `navigation/` segment builder + resource window attribution
+- `startNavigation` / `stopNavigation` on the public facade
+- `BenchmarkResult.navigations` (schema `1.3.0`)
 
-Not yet: SPA navigation API, cache/compression, full reporters, adapters.
+Not yet: cache/compression, full reporters, adapters.
 
 ## Dependency direction
 
 ```text
-adapters → packages/core public API → engine → collectors
-                                      ↘ analyzers (bundles, network)
-                         api → browserIo / schema / errors / utils
+adapters → api → engine → collectors
+                ↘ analyzers
+                ↘ navigation (SPA segments)
 ```
 
-Analyzers remain pure functions over normalized resources.
+SPA navigation **requires** an active `start()` collection session.
 
 ## Result schema
 
-`schemaVersion: "1.2.0"` — see [public-api.md](../api/public-api.md).
+`schemaVersion: "1.3.0"` — see [public-api.md](../api/public-api.md).
 
 ## Related ADRs
 

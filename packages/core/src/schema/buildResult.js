@@ -3,7 +3,7 @@ import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
 
 /**
- * Build a BenchmarkResult snapshot (schema 1.2.0+).
+ * Build a BenchmarkResult snapshot (schema 1.3.0+).
  *
  * @param {object} params
  * @param {import('./types.js').BenchmarkMeta} params.meta
@@ -12,6 +12,7 @@ import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
  * @param {import('./types.js').ResourceEntryNormalized[]} [params.resources]
  * @param {import('./types.js').BundleAnalysis|null} [params.bundles]
  * @param {import('./types.js').NetworkAnalysis|null} [params.network]
+ * @param {import('./types.js').NavigationSegmentResult[]} [params.navigations]
  * @returns {import('./types.js').BenchmarkResult}
  */
 export function buildBenchmarkResult({
@@ -21,6 +22,7 @@ export function buildBenchmarkResult({
   resources = [],
   bundles = null,
   network = null,
+  navigations = [],
 }) {
   const resourceList = [...resources]
 
@@ -35,6 +37,7 @@ export function buildBenchmarkResult({
     resources: resourceList,
     bundles: bundles || analyzeBundles(resourceList),
     network: network || analyzeNetwork(resourceList),
+    navigations: [...navigations],
   }
 
   if (meta.userAgent !== undefined) {

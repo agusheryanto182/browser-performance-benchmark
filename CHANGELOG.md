@@ -9,24 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Phase 4 network analyzer: `analyzeNetwork()`, `classifyNetworkKind()`, `formatNetworkMarkdownSnippet()`.
-- `BenchmarkResult.network` with fetch/XHR/other counts, slowest API, largest response, status counts.
-- Optional `responseStatus` on normalized resources when Resource Timing exposes it.
-- Schema bumped to `1.2.0` (additive).
-- Example `phase4-network.mjs`.
+- Phase 5 SPA navigation: `startNavigation()` / `stopNavigation()`, resource window attribution, `result.navigations`.
+- Errors: `NavigationAlreadyStartedError`, `NavigationNotStartedError`.
+- Helpers: `attributeResourcesInWindow`, `buildNavigationSegment`.
+- Resource collector `snapshot()` for in-session reads.
+- Schema bumped to `1.3.0` (additive).
+- Example `phase5-spa-navigation.mjs`.
 
 ### Added (earlier unreleased)
 
-- Phase 3 bundle analyzer: `analyzeBundles()`, `classifyBundleKind()`, `formatBundlesMarkdownSnippet()`.
-- `BenchmarkResult.bundles` with JS/CSS counts, transfer/encoded/decoded totals, largest bundle, and `unknownSizeCount`.
-- Schema `1.1.0` (additive).
-- Example `phase3-bundles.mjs`.
-- Phase 2 core benchmark engine: `createBenchmark()`, `start()` / `stop()`, Navigation/Paint/Resource Timing, schema `1.0.0`, `toJSON()` / `downloadJSON()`.
-- Typed errors; Vitest mocks; `npm run check` includes `typecheck:jsdoc`.
+- Phase 4 network analyzer (`result.network`, schema `1.2.0`).
+- Phase 3 bundle analyzer (`result.bundles`, schema `1.1.0`).
+- Phase 2 core engine (`createBenchmark`, collectors, schema `1.0.0`).
 
 ### Notes
 
-- Cache/compression, SPA navigation, compare, and full Markdown/Notion reporters are not included yet (Phases 5–8).
+- Cache/compression and full Markdown/Notion/compare reporters are not included yet (Phases 6–8).
 
 ## [0.1.0] - 2026-07-23
 

@@ -42,6 +42,7 @@ export function normalizeResourceEntry(entry, redactQueryParams) {
  * @returns {{
  *   start: (ctx: { warnings: string[] }) => void,
  *   stop: (ctx: { warnings: string[] }) => import('../schema/types.js').ResourceEntryNormalized[],
+ *   snapshot: () => import('../schema/types.js').ResourceEntryNormalized[],
  *   reset: () => void,
  * }}
  */
@@ -174,6 +175,26 @@ export function createResourceCollector(options) {
     return [...resources]
   }
 
+  /**
+   * Return a copy of collected resources without stopping observers.
+   * Used by SPA navigation attribution while the session stays open.
+   *
+   * @returns {import('../schema/types.js').ResourceEntryNormalized[]}
+   */
+  function snapshot() {
+    // Best-effort flush from the live Performance timeline.
+    if (typeof performance?.getEntriesByType === 'function') {
+      try {
+        for (const entry of performance.getEntriesByType('resource')) {
+          pushEntry(entry)
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return [...resources]
+  }
+
   function reset() {
     if (observer) {
       try {
@@ -188,5 +209,5 @@ export function createResourceCollector(options) {
     localWarnings.length = 0
   }
 
-  return { start, stop, reset }
+  return { start, stop, snapshot, reset }
 }
