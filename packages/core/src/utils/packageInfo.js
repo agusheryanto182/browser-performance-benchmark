@@ -14,10 +14,10 @@ export const PACKAGE_NAME = 'browser-performance-benchmark'
 /**
  * Implementation phase marker.
  */
-export const PHASE = 5
+export const PHASE = 6
 
 /**
  * Short description of what this phase includes.
  */
 export const PHASE_STATUS =
-  'Phase 5: SPA navigation benchmark (startNavigation/stopNavigation with resource window attribution).'
+  'Phase 6: Cache & compression analyzers (best-effort memory/disk/network + gzip/brotli/none/unknown).'

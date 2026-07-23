@@ -1,5 +1,7 @@
 import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
+import { analyzeCache } from '../analyzers/cacheAnalyzer.js'
+import { analyzeCompression } from '../analyzers/compressionAnalyzer.js'
 import { normalizeLabel } from '../utils/normalizeLabel.js'
 
 /**
@@ -47,6 +49,8 @@ export function buildNavigationSegment({
     resources: attributed,
     bundles: analyzeBundles(attributed),
     network: analyzeNetwork(attributed),
+    cache: analyzeCache(attributed),
+    compression: analyzeCompression(attributed),
     warnings: [...warnings],
   }
 }

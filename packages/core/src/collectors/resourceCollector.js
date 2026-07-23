@@ -32,6 +32,9 @@ export function normalizeResourceEntry(entry, redactQueryParams) {
       typeof record.responseStatus === 'number' && Number.isFinite(record.responseStatus)
         ? record.responseStatus
         : undefined,
+    // Optional Chrome / future fields used by cache & compression heuristics.
+    deliveryType: readTimingString(record, 'deliveryType') || undefined,
+    contentEncoding: readTimingString(record, 'contentEncoding') || undefined,
   }
 }
 

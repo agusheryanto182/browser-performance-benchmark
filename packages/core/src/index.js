@@ -1,7 +1,7 @@
 /**
  * Public entry point for the browser-performance-benchmark core package.
  *
- * Phase 5 adds SPA navigation segment measurement.
+ * Phase 6 adds best-effort cache and compression analysis.
  *
  * @module browser-performance-benchmark
  */
@@ -24,5 +24,11 @@ export {
   analyzeNetwork,
   classifyNetworkKind,
   formatNetworkMarkdownSnippet,
+  analyzeCache,
+  classifyCacheDisposition,
+  formatCacheMarkdownSnippet,
+  analyzeCompression,
+  classifyCompression,
+  formatCompressionMarkdownSnippet,
 } from './analyzers/index.js'
 export { attributeResourcesInWindow, buildNavigationSegment } from './navigation/index.js'

@@ -53,6 +53,20 @@
  * @property {number} responseEnd
  * @property {string} [nextHopProtocol]
  * @property {number} [responseStatus] HTTP status when Resource Timing exposes it.
+ * @property {string} [deliveryType] Chrome Resource Timing deliveryType (`cache` when known).
+ * @property {string} [contentEncoding] Best-effort Content-Encoding when exposed on the entry.
+ *
+ * @typedef {object} CacheAnalysis
+ * @property {{ memory: number, disk: number, network: number, unknown: number }} counts
+ * @property {number} total
+ * @property {string} heuristic Short note describing the detection limits.
+ *
+ * @typedef {object} CompressionAnalysis
+ * @property {{ gzip: number, brotli: number, deflate: number, none: number, unknown: number }} counts
+ * @property {number} total
+ * @property {number} encodedBodySizeTotal
+ * @property {number} decodedBodySizeTotal
+ * @property {string} heuristic Short note describing the detection limits.
  *
  * @typedef {object} BundleSizeTotals
  * @property {number} count
@@ -108,6 +122,8 @@
  * @property {ResourceEntryNormalized[]} resources
  * @property {BundleAnalysis} bundles
  * @property {NetworkAnalysis} network
+ * @property {CacheAnalysis} cache
+ * @property {CompressionAnalysis} compression
  * @property {string[]} warnings
  *
  * @typedef {object} BenchmarkResult
@@ -118,6 +134,8 @@
  * @property {ResourceEntryNormalized[]} resources
  * @property {BundleAnalysis} bundles
  * @property {NetworkAnalysis} network
+ * @property {CacheAnalysis} cache
+ * @property {CompressionAnalysis} compression
  * @property {NavigationSegmentResult[]} navigations
  */
 

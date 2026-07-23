@@ -13,10 +13,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 2     | Core Benchmark Engine             | Approved                         |
 | 3     | Bundle Analyzer                   | Approved                         |
 | 4     | Network Analyzer                  | Approved                         |
-| 5     | SPA Navigation Benchmark          | **Complete — awaiting approval** |
-| 6+    | Cache, reports, adapters          | Not started                      |
+| 5     | SPA Navigation Benchmark          | Approved                         |
+| 6     | Cache & Compression               | **Complete — awaiting approval** |
+| 7+    | Reports, compare, adapters        | Not started                      |
 
-Phase 5 adds `startNavigation()` / `stopNavigation()` for SPA route transitions.
+Phase 6 adds best-effort `result.cache` and `result.compression` summaries from Resource Timing.
 
 ## Requirements
 

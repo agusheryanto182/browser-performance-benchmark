@@ -7,6 +7,8 @@ import {
 import { buildBenchmarkResult } from '../schema/buildResult.js'
 import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
+import { analyzeCache } from '../analyzers/cacheAnalyzer.js'
+import { analyzeCompression } from '../analyzers/compressionAnalyzer.js'
 import { buildNavigationSegment } from '../navigation/buildSegment.js'
 import {
   collectNavigationTiming,
@@ -216,6 +218,8 @@ export class BenchmarkEngine {
 
     const bundles = analyzeBundles(resources)
     const network = analyzeNetwork(resources)
+    const cache = analyzeCache(resources)
+    const compression = analyzeCompression(resources)
     const navigations = [...this._navigations]
 
     const meta = {
@@ -252,6 +256,18 @@ export class BenchmarkEngine {
       )
     }
 
+    // Surface best-effort limits when most resources cannot be classified.
+    if (cache.total > 0 && cache.counts.unknown === cache.total) {
+      meta.warnings.push(
+        'Cache analysis: all resources classified as unknown (often cross-origin without Timing-Allow-Origin).',
+      )
+    }
+    if (compression.total > 0 && compression.counts.unknown === compression.total) {
+      meta.warnings.push(
+        'Compression analysis: encoding unknown for all resources (sizes missing or algorithm not exposed).',
+      )
+    }
+
     const result = deepFreeze(
       buildBenchmarkResult({
         meta: {
@@ -267,6 +283,8 @@ export class BenchmarkEngine {
         resources,
         bundles,
         network,
+        cache,
+        compression,
         navigations,
       }),
     )

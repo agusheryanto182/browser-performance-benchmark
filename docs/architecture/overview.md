@@ -4,16 +4,16 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 5 — SPA Navigation Benchmark**
+**Phase 6 — Cache & Compression**
 
 Implemented:
 
-- Phases 2–4 engine, collectors, analyzers
-- `navigation/` segment builder + resource window attribution
-- `startNavigation` / `stopNavigation` on the public facade
-- `BenchmarkResult.navigations` (schema `1.3.0`)
+- Phases 2–5 engine, collectors, analyzers, SPA navigation
+- `analyzeCache` / `analyzeCompression` (pure, Resource Timing heuristics)
+- `BenchmarkResult.cache` + `BenchmarkResult.compression` (schema `1.4.0`)
+- Same summaries embedded on SPA `navigations[]` segments
 
-Not yet: cache/compression, full reporters, adapters.
+Not yet: full reporters, compare, adapters.
 
 ## Dependency direction
 
@@ -23,11 +23,9 @@ adapters → api → engine → collectors
                 ↘ navigation (SPA segments)
 ```
 
-SPA navigation **requires** an active `start()` collection session.
-
 ## Result schema
 
-`schemaVersion: "1.3.0"` — see [public-api.md](../api/public-api.md).
+`schemaVersion: "1.4.0"` — see [public-api.md](../api/public-api.md).
 
 ## Related ADRs
 
