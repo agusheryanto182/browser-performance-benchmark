@@ -12,6 +12,7 @@
 
 ## Document Control
 
+
 | Field          | Value                                          |
 | -------------- | ---------------------------------------------- |
 | Version        | 0.1.0-draft                                    |
@@ -19,9 +20,14 @@
 | Related phases | Phase 1–11 (implementation after approval)     |
 | Change policy  | Architecture changes require explicit approval |
 
+
 ---
 
+
+
 ## 1. Project Summary
+
+
 
 ### 1.1 Problem Statement
 
@@ -41,6 +47,8 @@ Teams building Laravel, React, Vue, Next.js, Nuxt, Angular, and other SPA/MPA ap
 4. Compare before/after results
 5. Evolve into bookmarklet, extension, Playwright CLI, npm package, and CI integrations **without rewriting collection logic**
 
+
+
 ### 1.2 Project Goals
 
 1. Ship a **production-quality**, maintainable, testable open-source toolkit.
@@ -48,14 +56,17 @@ Teams building Laravel, React, Vue, Next.js, Nuxt, Angular, and other SPA/MPA ap
 3. Provide a **stable public API** for start/stop collection, SPA navigation measurement, comparison, and report generation.
 4. Support **authenticated applications** by running in the user’s browser session (cookies, storage, auth headers already present).
 5. Design a **shared core** that can be packaged later as:
-   - Browser script / bookmarklet
-   - Browser extension
-   - NPM package
-   - Playwright / CLI runner
-   - GitHub Action / CI job
+  - Browser script / bookmarklet
+  - Browser extension
+  - NPM package
+  - Playwright / CLI runner
+  - GitHub Action / CI job
 6. Enforce **high test coverage**, documentation, and open-source hygiene from day one.
 
+
+
 ### 1.3 Target Users
+
 
 | Persona                         | Need                                                             |
 | ------------------------------- | ---------------------------------------------------------------- |
@@ -65,6 +76,9 @@ Teams building Laravel, React, Vue, Next.js, Nuxt, Angular, and other SPA/MPA ap
 | Platform / DevOps               | CI-friendly comparison of before/after artifacts                 |
 | Open-source contributors        | Clear modules, tests, and contribution path                      |
 | Maintainers                     | Predictable versioning, API stability, release process           |
+
+
+
 
 ### 1.4 Scope (Phase 0 → planned product)
 
@@ -83,6 +97,8 @@ Teams building Laravel, React, Vue, Next.js, Nuxt, Angular, and other SPA/MPA ap
 - This design document
 - Open questions requiring product decisions before Phase 1
 
+
+
 ### 1.5 Non-Goals
 
 The following are **out of scope** for the core product (unless later approved):
@@ -100,9 +116,14 @@ The following are **out of scope** for the core product (unless later approved):
 
 ---
 
+
+
 ## 2. Functional Requirements
 
+
+
 ### 2.1 Must Have (MVP core — Phases 1–8)
+
 
 | ID     | Requirement                                                                                                   |
 | ------ | ------------------------------------------------------------------------------------------------------------- |
@@ -124,7 +145,11 @@ The following are **out of scope** for the core product (unless later approved):
 | FR-M16 | Public API documented with JSDoc                                                                              |
 | FR-M17 | Works in authenticated pages by executing in-page (user session context)                                      |
 
+
+
+
 ### 2.2 Should Have
+
 
 | ID    | Requirement                                                                           |
 | ----- | ------------------------------------------------------------------------------------- |
@@ -137,7 +162,11 @@ The following are **out of scope** for the core product (unless later approved):
 | FR-S7 | Example pages / demos for manual verification                                         |
 | FR-S8 | CHANGELOG and SemVer from first release                                               |
 
+
+
+
 ### 2.3 Nice To Have
+
 
 | ID    | Requirement                                                 |
 | ----- | ----------------------------------------------------------- |
@@ -148,7 +177,11 @@ The following are **out of scope** for the core product (unless later approved):
 | FR-N5 | Multi-navigation session timeline in one report             |
 | FR-N6 | Dark/light printable HTML report theme                      |
 
+
+
+
 ### 2.4 Future Features (Phases 9–11+)
+
 
 | ID    | Requirement                                                        |
 | ----- | ------------------------------------------------------------------ |
@@ -161,9 +194,14 @@ The following are **out of scope** for the core product (unless later approved):
 | FR-F7 | Diff annotations for PR comments                                   |
 | FR-F8 | Optional TypeScript types (`.d.ts`) without rewriting core to TS   |
 
+
 ---
 
+
+
 ## 3. Non-Functional Requirements
+
+
 
 ### 3.1 Maintainability
 
@@ -173,12 +211,16 @@ The following are **out of scope** for the core product (unless later approved):
 - Architecture docs updated every phase
 - Public API changes require changelog + migration notes
 
+
+
 ### 3.2 Performance
 
 - Collection overhead must remain low (observers + buffered reads; avoid busy loops)
 - Avoid retaining unbounded PerformanceEntry arrays without caps (configurable)
 - Report generation must be offline/pure relative to collected snapshots
 - Library must not block main thread with large synchronous work on huge resource lists without chunking strategy (document if deferred)
+
+
 
 ### 3.3 Testability
 
@@ -188,6 +230,8 @@ The following are **out of scope** for the core product (unless later approved):
 - Regression tests for every bugfix
 - Coverage gates: **≥90%** line, branch, and function coverage for `packages/core` (or `src/` core)
 
+
+
 ### 3.4 Developer Experience
 
 - `npm test`, `npm run lint`, `npm run format`, `npm run docs` (or equivalent) documented
@@ -195,12 +239,16 @@ The following are **out of scope** for the core product (unless later approved):
 - Predictable error messages
 - Zero required runtime dependencies for browser core
 
+
+
 ### 3.5 Extensibility
 
 - Collector interface for adding metrics without rewriting engine
 - Reporter interface for new formats
 - Distribution adapters share one core API
 - Feature flags / options object for enabling collectors
+
+
 
 ### 3.6 Browser Compatibility
 
@@ -216,6 +264,8 @@ The following are **out of scope** for the core product (unless later approved):
 - Document per-metric support matrix
 - Do not polyfill Performance APIs aggressively; prefer “unsupported → omitted + warning”
 
+
+
 ### 3.7 Documentation
 
 Per phase updates required for:
@@ -228,6 +278,8 @@ Per phase updates required for:
 - Migration notes when APIs change
 - Manual testing guide
 
+
+
 ### 3.8 Backward Compatibility
 
 - SemVer for public API
@@ -237,7 +289,11 @@ Per phase updates required for:
 
 ---
 
+
+
 ## 4. Architecture Proposal
+
+
 
 ### 4.1 High-Level Architecture
 
@@ -266,7 +322,11 @@ Per phase updates required for:
                         (versioned plain object)
 ```
 
+
+
 ### 4.2 Module Catalog
+
+
 
 #### 4.2.1 `api` — Public Facade
 
@@ -283,6 +343,8 @@ Per phase updates required for:
 **Does not**
 
 - Contain metric math or DOM scraping details
+
+
 
 #### 4.2.2 `engine` — Lifecycle Orchestrator
 
@@ -304,7 +366,10 @@ idle → collecting → stopping → idle
                  ↘ navigationCollecting (nested or parallel mode — see Questions)
 ```
 
+
+
 #### 4.2.3 `collectors/*` — Raw Signal Acquisition
+
 
 | Module                          | Responsibility                                                                  |
 | ------------------------------- | ------------------------------------------------------------------------------- |
@@ -314,6 +379,7 @@ idle → collecting → stopping → idle
 | `webVitalsCollector` (optional) | LCP/CLS/INP observers                                                           |
 | `networkProbe` (optional later) | fetch/XHR patching only if Resource Timing insufficient — **requires approval** |
 
+
 **Dependencies**
 
 - Browser Performance APIs, feature detection utils
@@ -321,6 +387,7 @@ idle → collecting → stopping → idle
 **Rule:** Collectors emit raw normalized entries; they do not compute “largest bundle” business summaries.
 
 #### 4.2.4 `analyzers/*` — Derived Metrics
+
 
 | Module                | Responsibility                                          |
 | --------------------- | ------------------------------------------------------- |
@@ -330,9 +397,12 @@ idle → collecting → stopping → idle
 | `compressionAnalyzer` | encoding inference                                      |
 | `summaryAnalyzer`     | top-level rollups                                       |
 
+
 **Dependencies**
 
 - Pure functions over collected entries + options
+
+
 
 #### 4.2.5 `navigation` — SPA Navigation Benchmark
 
@@ -346,6 +416,8 @@ idle → collecting → stopping → idle
 
 - Engine session, resource collector buffer, mark utils
 
+
+
 #### 4.2.6 `compare` — Comparison Engine
 
 **Responsibilities**
@@ -358,7 +430,10 @@ idle → collecting → stopping → idle
 
 - Pure data; no browser APIs required
 
+
+
 #### 4.2.7 `reporters/*` — Output Formats
+
 
 | Module                    | Output                         |
 | ------------------------- | ------------------------------ |
@@ -367,9 +442,12 @@ idle → collecting → stopping → idle
 | `notionReporter`          | Notion-paste-friendly Markdown |
 | `htmlReporter` (optional) | Standalone HTML                |
 
+
 **Dependencies**
 
 - Result snapshot only; Blob/download helpers for browser environments
+
+
 
 #### 4.2.8 `download` / `browserIo`
 
@@ -378,12 +456,16 @@ idle → collecting → stopping → idle
 - `Blob` + `URL.createObjectURL` download triggers
 - Revoke object URLs after download
 
+
+
 #### 4.2.9 `errors` / `result`
 
 **Responsibilities**
 
 - Typed error codes (`NOT_STARTED`, `ALREADY_STARTED`, `UNSUPPORTED_API`, …)
 - Result schema builders and validators (lightweight)
+
+
 
 #### 4.2.10 Future adapters (not in early phases)
 
@@ -392,6 +474,8 @@ idle → collecting → stopping → idle
 - `adapters/playwright`
 - `adapters/cli`
 - `adapters/github-action`
+
+
 
 ### 4.3 Dependencies (direction)
 
@@ -420,6 +504,8 @@ reporters → (pure utils + optional browserIo)
 9. User calls reporters or downloads JSON
 10. Optionally `compare(before, after)` → `ComparisonResult` → report
 
+
+
 ### 4.5 State Management
 
 - Single session object owned by engine instance
@@ -431,6 +517,7 @@ reporters → (pure utils + optional browserIo)
 
 ### 4.6 Error Handling
 
+
 | Case                    | Behavior                                                             |
 | ----------------------- | -------------------------------------------------------------------- |
 | `start()` twice         | Throw `AlreadyStartedError` (or return Result/Error — see Questions) |
@@ -440,9 +527,12 @@ reporters → (pure utils + optional browserIo)
 | Corrupt compare inputs  | Throw `InvalidResultError` with path                                 |
 | Download blocked        | Throw / warn; still return string content                            |
 
+
 All public methods document throw behavior in JSDoc.
 
 ---
+
+
 
 ## 5. Folder Structure
 
@@ -508,7 +598,10 @@ browser-performance-benchmark/
 └── README.md
 ```
 
+
+
 ### Why each folder exists
+
 
 | Path             | Why                                                            |
 | ---------------- | -------------------------------------------------------------- |
@@ -530,13 +623,18 @@ browser-performance-benchmark/
 | `.github/`       | OSS process templates and CI                                   |
 | `scripts/`       | Non-library automation                                         |
 
+
 **Alternative (simpler Phase 1):** single package at `src/` without `packages/core`. Acceptable if we document a migration to packages before npm publish. **Preference:** start with `packages/core` to avoid later move pain — **pending approval (see Questions).**
 
 ---
 
+
+
 ## 6. Public API Design
 
 > No implementation. Signatures and contracts only.
+
+
 
 ### 6.1 Factory (recommended primary API)
 
@@ -559,6 +657,8 @@ browser-performance-benchmark/
  */
 function createBenchmark(options?: BenchmarkOptions): PerformanceBenchmark
 ```
+
+
 
 ### 6.2 Instance interface
 
@@ -615,6 +715,8 @@ interface PerformanceBenchmark {
 }
 ```
 
+
+
 ### 6.3 Module-level helpers (pure / portable)
 
 ```js
@@ -651,7 +753,10 @@ interface BenchmarkResult {
 }
 ```
 
+
+
 ### 6.5 Method explanations
+
 
 | Method                                 | Purpose                                              |
 | -------------------------------------- | ---------------------------------------------------- |
@@ -666,6 +771,9 @@ interface BenchmarkResult {
 | `generateNotion`                       | Paste into Notion with compatible formatting         |
 | `generateHTML`                         | Optional shareable standalone report                 |
 | `getState` / `getLastResult` / `reset` | Introspection and cleanup                            |
+
+
+
 
 ### 6.6 Example usage (illustrative only — not implementation)
 
@@ -686,9 +794,14 @@ console.log(generateMarkdown(after))
 
 ---
 
+
+
 ## 7. Development Roadmap
 
+
+
 ### Phase 1 — Project Initialization
+
 
 | Field                   | Content                                                                                                                                                                                |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -699,7 +812,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Low                                                                                                                                                                                    |
 | **Risks**               | Over-scaffolding; workspace vs single-package decision churn                                                                                                                           |
 
+
+
+
 ### Phase 2 — Core Benchmark Engine
+
 
 | Field                   | Content                                                                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -710,7 +827,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium                                                                                                       |
 | **Risks**               | Cross-browser timing field differences; Resource Timing buffer limits                                        |
 
+
+
+
 ### Phase 3 — Bundle Analyzer
+
 
 | Field                   | Content                                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------------------ |
@@ -721,7 +842,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium                                                                                     |
 | **Risks**               | Cross-origin size fields unavailable (`transferSize` 0)                                    |
 
+
+
+
 ### Phase 4 — Network Analyzer
+
 
 | Field                   | Content                                                                      |
 | ----------------------- | ---------------------------------------------------------------------------- |
@@ -732,7 +857,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium                                                                       |
 | **Risks**               | Misclassifying static assets as APIs; missing HTTP status in Resource Timing |
 
+
+
+
 ### Phase 5 — Navigation Benchmark
+
 
 | Field                   | Content                                                          |
 | ----------------------- | ---------------------------------------------------------------- |
@@ -743,7 +872,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium–High                                                      |
 | **Risks**               | Soft navigations without clear marks; concurrent navigations     |
 
+
+
+
 ### Phase 6 — Cache & Compression
+
 
 | Field                   | Content                                                |
 | ----------------------- | ------------------------------------------------------ |
@@ -754,7 +887,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium                                                 |
 | **Risks**               | Browser-specific timing zero patterns; false positives |
 
+
+
+
 ### Phase 7 — Report Generator
+
 
 | Field                   | Content                                                              |
 | ----------------------- | -------------------------------------------------------------------- |
@@ -765,7 +902,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium                                                               |
 | **Risks**               | Brittle string snapshots; Notion format drift                        |
 
+
+
+
 ### Phase 8 — Comparison Engine
+
 
 | Field                   | Content                                                    |
 | ----------------------- | ---------------------------------------------------------- |
@@ -776,7 +917,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium–High                                                |
 | **Risks**               | Non-deterministic resource ordering; URL volatility        |
 
+
+
+
 ### Phase 9 — Bookmarklet
+
 
 | Field                   | Content                                                           |
 | ----------------------- | ----------------------------------------------------------------- |
@@ -787,7 +932,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | Medium                                                            |
 | **Risks**               | CSP blocks; minification breakage                                 |
 
+
+
+
 ### Phase 10 — Browser Extension
+
 
 | Field                   | Content                                                |
 | ----------------------- | ------------------------------------------------------ |
@@ -798,7 +947,11 @@ console.log(generateMarkdown(after))
 | **Complexity**          | High                                                   |
 | **Risks**               | Permission review; content-script isolation            |
 
+
+
+
 ### Phase 11 — CLI / Playwright / GitHub Action / CI
+
 
 | Field                   | Content                                                          |
 | ----------------------- | ---------------------------------------------------------------- |
@@ -809,13 +962,19 @@ console.log(generateMarkdown(after))
 | **Complexity**          | High                                                             |
 | **Risks**               | Auth complexity; flake; browser binary management                |
 
+
 **Workflow rule (all phases):** PLAN → APPROVAL → IMPLEMENT → TESTS → RUN → REVIEW → REFACTOR → DOCS → APPROVAL → NEXT.
 
 ---
 
+
+
 ## 8. Testing Strategy
 
+
+
 ### 8.1 Framework
+
 
 | Tool                     | Role                                                   |
 | ------------------------ | ------------------------------------------------------ |
@@ -824,12 +983,17 @@ console.log(generateMarkdown(after))
 | Custom mocks             | `performance`, `PerformanceObserver`, Resource entries |
 | Golden files             | Reporter output stability                              |
 
+
+
+
 ### 8.2 Coverage Goals
 
 - **≥90%** line coverage
 - **≥90%** branch coverage
 - **≥90%** function coverage
 - Enforced in CI for `packages/core` once Phase 2 begins
+
+
 
 ### 8.3 Mock Strategy
 
@@ -838,6 +1002,8 @@ console.log(generateMarkdown(after))
 - Feature-detection toggles (simulate Safari gaps)
 - No real network in unit tests
 
+
+
 ### 8.4 Browser API Testing
 
 - Unit: mocked Performance APIs
@@ -845,16 +1011,22 @@ console.log(generateMarkdown(after))
 - Manual: guide for Chrome/Firefox/Safari smoke tests
 - Future E2E: Playwright against local example app
 
+
+
 ### 8.5 Integration Testing
 
 - Full `start → activity fixtures → stop → result shape`
 - `startNavigation → stopNavigation` window attribution
 - `compare(before, after)` wiring with reporters
 
+
+
 ### 8.6 Regression Testing
 
 - Every bug → `tests/regression/<issue-id>.test.js`
 - Lock report/compare quirks with fixtures
+
+
 
 ### 8.7 End-to-End (Future)
 
@@ -864,7 +1036,11 @@ console.log(generateMarkdown(after))
 
 ---
 
+
+
 ## 9. Risk Analysis
+
+
 
 ### 9.1 Browser Limitations
 
@@ -873,6 +1049,8 @@ console.log(generateMarkdown(after))
 - Background tabs throttle timers/observers
 - bfcache restores change navigation entry semantics
 
+
+
 ### 9.2 PerformanceObserver Limitations
 
 - Buffered flag support differs
@@ -880,11 +1058,15 @@ console.log(generateMarkdown(after))
 - Need try/catch + warnings, not hard failure
 - Observer callbacks async relative to user `stop()` — must flush carefully
 
+
+
 ### 9.3 Cross-Browser Compatibility
 
 - Maintain support matrix in docs
 - Prefer feature detection over UA sniffing
 - CI cannot fully replace manual Safari checks
+
+
 
 ### 9.4 Security
 
@@ -894,12 +1076,16 @@ console.log(generateMarkdown(after))
 - Bookmarklet: user-executed; CSP may block
 - Reports may contain internal API URLs — document sensitivity
 
+
+
 ### 9.5 Maintainability Risks
 
 - God-object engine if collectors not isolated
 - Premature adapter work before core API stability
 - Snapshot tests becoming noisy
 - Schema changes without versioning
+
+
 
 ### 9.6 Future Scalability
 
@@ -909,7 +1095,11 @@ console.log(generateMarkdown(after))
 
 ---
 
+
+
 ## 10. Engineering Decisions
+
+
 
 ### 10.1 Why ES Modules?
 
@@ -931,7 +1121,7 @@ console.log(generateMarkdown(after))
 
 ### 10.3 Why not TypeScript (for v1 core)?
 
-**Decision (proposed): JS + JSDoc types for v1; publish `.d.ts` later if needed.**
+**Decision (proposed): JS + JSDoc types for v1; publish** `.d.ts` **later if needed.**
 
 Reasons:
 
@@ -978,7 +1168,11 @@ Singleton may be added later for bookmarklet DX.
 
 ---
 
+
+
 ## 11. Open Source Strategy
+
+
 
 ### 11.1 Versioning
 
@@ -987,6 +1181,8 @@ Singleton may be added later for bookmarklet DX.
   - MINOR: new features, backward-compatible schema additions
   - PATCH: bug fixes, docs, non-breaking internals
 
+
+
 ### 11.2 Release Strategy
 
 - Phase 1–7: `0.x` prerelease line until API harden
@@ -994,6 +1190,8 @@ Singleton may be added later for bookmarklet DX.
 - GitHub Releases + CHANGELOG entries mandatory
 - Tags: `vMAJOR.MINOR.PATCH`
 - npm publish starts when package layout approved (Phase 1 decision)
+
+
 
 ### 11.3 Contribution Guidelines
 
@@ -1005,17 +1203,23 @@ Singleton may be added later for bookmarklet DX.
 - No public API changes without changelog/migration notes
 - Lint/test must pass
 
+
+
 ### 11.4 Issue Templates
 
 - Bug report (repro, browser, expected/actual)
 - Feature request (problem, proposal, alternatives)
 - Performance discrepancy report (fixtures/JSON attached)
 
+
+
 ### 11.5 Pull Request Guidelines
 
 - Summary, test plan, checklist (tests, docs, coverage, breaking?)
 - Link related issue
 - Screenshots for HTML/extension UI later
+
+
 
 ### 11.6 Documentation Strategy
 
@@ -1026,11 +1230,15 @@ Singleton may be added later for bookmarklet DX.
 - SECURITY.md for vulnerability reporting
 - CODE_OF_CONDUCT.md (Contributor Covenant recommended)
 
+
+
 ### 11.7 License
 
 - MIT (already present)
 
 ---
+
+
 
 ## 12. Questions (blocking assumptions)
 
@@ -1046,30 +1254,40 @@ Singleton may be added later for bookmarklet DX.
 6. **HTML report:** Should Have for Phase 7, or explicitly defer?
 7. **Default export singleton:** Provide in core for bookmarklet, or only factory until Phase 9?
 
+
+
 ### Metrics / Privacy
 
-8. **URL redaction defaults:** Off by default, or redact common token query keys by default?
-9. **Resource retention cap default:** What max entries before dropping oldest? (e.g. 1000?)
-10. **API classification rules:** Path heuristics only (`/api`, `/graphql`) or also `initiatorType` + content-type when available?
+1. **URL redaction defaults:** Off by default, or redact common token query keys by default?
+2. **Resource retention cap default:** What max entries before dropping oldest? (e.g. 1000?)
+3. **API classification rules:** Path heuristics only (`/api`, `/graphql`) or also `initiatorType` + content-type when available?
+
+
 
 ### Auth / Distributions
 
-11. **Authenticated app priority:** Is in-page/bookmarklet the primary auth story for v1, with Playwright auth deferred to Phase 11?
-12. **Extension browser targets:** Chrome/Edge first only, or Firefox in Phase 10?
+1. **Authenticated app priority:** Is in-page/bookmarklet the primary auth story for v1, with Playwright auth deferred to Phase 11?
+2. **Extension browser targets:** Chrome/Edge first only, or Firefox in Phase 10?
+
+
 
 ### Engineering
 
-13. **TypeScript:** Confirm JS + JSDoc for v1 (recommended), or mandate TypeScript?
-14. **Coverage gate:** Enforce 90% from Phase 2 in CI, even if it slows early iteration?
-15. **Node support for pure modules:** Must `compare` / reporters run in Node without polyfills from Phase 8?
-16. **CI provider:** GitHub Actions only?
+1. **TypeScript:** Confirm JS + JSDoc for v1 (recommended), or mandate TypeScript?
+2. **Coverage gate:** Enforce 90% from Phase 2 in CI, even if it slows early iteration?
+3. **Node support for pure modules:** Must `compare` / reporters run in Node without polyfills from Phase 8?
+4. **CI provider:** GitHub Actions only?
+
+
 
 ### Branding / Docs
 
-17. **Project display name:** Keep `browser-performance-benchmark` or choose a shorter product name?
-18. **Docs site:** Markdown in repo only for now, or GitHub Pages later?
+1. **Project display name:** Keep `browser-performance-benchmark` or choose a shorter product name?
+2. **Docs site:** Markdown in repo only for now, or GitHub Pages later?
 
 ---
+
+
 
 ## Approval Gate
 
@@ -1081,9 +1299,12 @@ Singleton may be added later for bookmarklet DX.
 
 ---
 
+
+
 ## Appendix A — Suggested Defaults (if approver wants speed)
 
 These are **proposals only**, not assumptions in force:
+
 
 | Topic             | Proposed default                                    |
 | ----------------- | --------------------------------------------------- |
@@ -1099,7 +1320,10 @@ These are **proposals only**, not assumptions in force:
 | Node pure modules | Yes from Phase 8                                    |
 | Auth story        | In-page first                                       |
 
+
 ---
+
+
 
 ## Appendix B — Definition of Done (reminder)
 
