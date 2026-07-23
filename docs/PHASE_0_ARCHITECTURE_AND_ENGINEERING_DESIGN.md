@@ -2,22 +2,22 @@
 
 **Project:** Browser Performance Benchmark Toolkit  
 **Document type:** Architecture & Engineering Design (Phase 0)  
-**Status:** DRAFT — awaiting approval  
+**Status:** APPROVED — Phase 1 implementation started under Appendix A defaults (see ADR-0001)  
 **Date:** 2026-07-23  
 **License:** MIT  
 **Language:** Vanilla JavaScript (ES Modules)  
-**Implementation status:** Not started. No source code may be written until this document is approved.
+**Implementation status:** Phase 0 approved. Phase 1 scaffolding complete — awaiting approval before Phase 2.
 
 ---
 
 ## Document Control
 
-| Field | Value |
-| --- | --- |
-| Version | 0.1.0-draft |
-| Audience | Maintainers, contributors, reviewers |
-| Related phases | Phase 1–11 (implementation after approval) |
-| Change policy | Architecture changes require explicit approval |
+| Field          | Value                                          |
+| -------------- | ---------------------------------------------- |
+| Version        | 0.1.0-draft                                    |
+| Audience       | Maintainers, contributors, reviewers           |
+| Related phases | Phase 1–11 (implementation after approval)     |
+| Change policy  | Architecture changes require explicit approval |
 
 ---
 
@@ -57,14 +57,14 @@ Teams building Laravel, React, Vue, Next.js, Nuxt, Angular, and other SPA/MPA ap
 
 ### 1.3 Target Users
 
-| Persona | Need |
-| --- | --- |
-| Frontend / full-stack engineers | Measure page and SPA navigation performance in real apps |
-| Performance engineers | Collect Resource/Navigation/Paint timing and analyze regressions |
-| QA / SDET | Repeatable benchmarks and regression checks |
-| Platform / DevOps | CI-friendly comparison of before/after artifacts |
-| Open-source contributors | Clear modules, tests, and contribution path |
-| Maintainers | Predictable versioning, API stability, release process |
+| Persona                         | Need                                                             |
+| ------------------------------- | ---------------------------------------------------------------- |
+| Frontend / full-stack engineers | Measure page and SPA navigation performance in real apps         |
+| Performance engineers           | Collect Resource/Navigation/Paint timing and analyze regressions |
+| QA / SDET                       | Repeatable benchmarks and regression checks                      |
+| Platform / DevOps               | CI-friendly comparison of before/after artifacts                 |
+| Open-source contributors        | Clear modules, tests, and contribution path                      |
+| Maintainers                     | Predictable versioning, API stability, release process           |
 
 ### 1.4 Scope (Phase 0 → planned product)
 
@@ -104,62 +104,62 @@ The following are **out of scope** for the core product (unless later approved):
 
 ### 2.1 Must Have (MVP core — Phases 1–8)
 
-| ID | Requirement |
-| --- | --- |
-| FR-M1 | Initialize project with lint, format, test, docs, and folder structure |
-| FR-M2 | `start()` begins performance observation and session state |
-| FR-M3 | `stop()` ends observation and returns a structured result object |
-| FR-M4 | Collect Navigation Timing metrics |
-| FR-M5 | Collect Paint Timing metrics (FP, FCP where available) |
-| FR-M6 | Collect Resource Timing entries |
-| FR-M7 | Export results as JSON (in-memory object + downloadable Blob) |
-| FR-M8 | Bundle analysis: JS/CSS counts, transfer/encoded/decoded sizes, largest bundle, totals |
-| FR-M9 | Network analysis: fetch/XHR classification, durations, status (when available), slowest API, largest response |
-| FR-M10 | SPA navigation: `startNavigation()` / `stopNavigation()` |
-| FR-M11 | Cache detection: memory cache / disk cache / network (best-effort from Resource Timing) |
-| FR-M12 | Compression detection: gzip / brotli / none (best-effort from headers / encoding fields) |
-| FR-M13 | Report generators: JSON, Markdown, Notion-flavored Markdown |
-| FR-M14 | Comparison engine: compare two result JSON documents |
-| FR-M15 | Unit + integration tests with Vitest; ≥90% line/branch/function coverage on core |
-| FR-M16 | Public API documented with JSDoc |
-| FR-M17 | Works in authenticated pages by executing in-page (user session context) |
+| ID     | Requirement                                                                                                   |
+| ------ | ------------------------------------------------------------------------------------------------------------- |
+| FR-M1  | Initialize project with lint, format, test, docs, and folder structure                                        |
+| FR-M2  | `start()` begins performance observation and session state                                                    |
+| FR-M3  | `stop()` ends observation and returns a structured result object                                              |
+| FR-M4  | Collect Navigation Timing metrics                                                                             |
+| FR-M5  | Collect Paint Timing metrics (FP, FCP where available)                                                        |
+| FR-M6  | Collect Resource Timing entries                                                                               |
+| FR-M7  | Export results as JSON (in-memory object + downloadable Blob)                                                 |
+| FR-M8  | Bundle analysis: JS/CSS counts, transfer/encoded/decoded sizes, largest bundle, totals                        |
+| FR-M9  | Network analysis: fetch/XHR classification, durations, status (when available), slowest API, largest response |
+| FR-M10 | SPA navigation: `startNavigation()` / `stopNavigation()`                                                      |
+| FR-M11 | Cache detection: memory cache / disk cache / network (best-effort from Resource Timing)                       |
+| FR-M12 | Compression detection: gzip / brotli / none (best-effort from headers / encoding fields)                      |
+| FR-M13 | Report generators: JSON, Markdown, Notion-flavored Markdown                                                   |
+| FR-M14 | Comparison engine: compare two result JSON documents                                                          |
+| FR-M15 | Unit + integration tests with Vitest; ≥90% line/branch/function coverage on core                              |
+| FR-M16 | Public API documented with JSDoc                                                                              |
+| FR-M17 | Works in authenticated pages by executing in-page (user session context)                                      |
 
 ### 2.2 Should Have
 
-| ID | Requirement |
-| --- | --- |
-| FR-S1 | Optional HTML report |
-| FR-S2 | Configurable collectors (enable/disable modules) |
-| FR-S3 | Configurable thresholds for “slow” resources/APIs |
-| FR-S4 | Largest Contentful Paint (LCP) via PerformanceObserver when supported |
+| ID    | Requirement                                                                           |
+| ----- | ------------------------------------------------------------------------------------- |
+| FR-S1 | Optional HTML report                                                                  |
+| FR-S2 | Configurable collectors (enable/disable modules)                                      |
+| FR-S3 | Configurable thresholds for “slow” resources/APIs                                     |
+| FR-S4 | Largest Contentful Paint (LCP) via PerformanceObserver when supported                 |
 | FR-S5 | Cumulative Layout Shift (CLS) / Interaction to Next Paint (INP) as optional observers |
-| FR-S6 | Safe no-op / clear errors when APIs are missing |
-| FR-S7 | Example pages / demos for manual verification |
-| FR-S8 | CHANGELOG and SemVer from first release |
+| FR-S6 | Safe no-op / clear errors when APIs are missing                                       |
+| FR-S7 | Example pages / demos for manual verification                                         |
+| FR-S8 | CHANGELOG and SemVer from first release                                               |
 
 ### 2.3 Nice To Have
 
-| ID | Requirement |
-| --- | --- |
-| FR-N1 | Custom metric hooks / plugin registration API |
-| FR-N2 | Filtering resources by URL pattern / initiator type |
-| FR-N3 | Sampling / max entry caps to limit memory on long sessions |
+| ID    | Requirement                                                 |
+| ----- | ----------------------------------------------------------- |
+| FR-N1 | Custom metric hooks / plugin registration API               |
+| FR-N2 | Filtering resources by URL pattern / initiator type         |
+| FR-N3 | Sampling / max entry caps to limit memory on long sessions  |
 | FR-N4 | Redaction helpers for sensitive URL query params in reports |
-| FR-N5 | Multi-navigation session timeline in one report |
-| FR-N6 | Dark/light printable HTML report theme |
+| FR-N5 | Multi-navigation session timeline in one report             |
+| FR-N6 | Dark/light printable HTML report theme                      |
 
 ### 2.4 Future Features (Phases 9–11+)
 
-| ID | Requirement |
-| --- | --- |
-| FR-F1 | Bookmarklet build (IIFE / single-file minified) |
-| FR-F2 | Browser extension (MV3) wrapping the core |
+| ID    | Requirement                                                        |
+| ----- | ------------------------------------------------------------------ |
+| FR-F1 | Bookmarklet build (IIFE / single-file minified)                    |
+| FR-F2 | Browser extension (MV3) wrapping the core                          |
 | FR-F3 | NPM package publish with dual ESM (+ optional CJS later if needed) |
-| FR-F4 | Playwright helper / CLI to drive pages and collect results |
-| FR-F5 | GitHub Action for CI comparison of artifacts |
+| FR-F4 | Playwright helper / CLI to drive pages and collect results         |
+| FR-F5 | GitHub Action for CI comparison of artifacts                       |
 | FR-F6 | Authenticated Playwright flows via storageState / project fixtures |
-| FR-F7 | Diff annotations for PR comments |
-| FR-F8 | Optional TypeScript types (`.d.ts`) without rewriting core to TS |
+| FR-F7 | Diff annotations for PR comments                                   |
+| FR-F8 | Optional TypeScript types (`.d.ts`) without rewriting core to TS   |
 
 ---
 
@@ -306,12 +306,12 @@ idle → collecting → stopping → idle
 
 #### 4.2.3 `collectors/*` — Raw Signal Acquisition
 
-| Module | Responsibility |
-| --- | --- |
-| `navigationCollector` | Navigation Timing / `performance.getEntriesByType('navigation')` |
-| `paintCollector` | Paint Timing / paint observer |
-| `resourceCollector` | Resource Timing buffer + observer |
-| `webVitalsCollector` (optional) | LCP/CLS/INP observers |
+| Module                          | Responsibility                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| `navigationCollector`           | Navigation Timing / `performance.getEntriesByType('navigation')`                |
+| `paintCollector`                | Paint Timing / paint observer                                                   |
+| `resourceCollector`             | Resource Timing buffer + observer                                               |
+| `webVitalsCollector` (optional) | LCP/CLS/INP observers                                                           |
 | `networkProbe` (optional later) | fetch/XHR patching only if Resource Timing insufficient — **requires approval** |
 
 **Dependencies**
@@ -322,13 +322,13 @@ idle → collecting → stopping → idle
 
 #### 4.2.4 `analyzers/*` — Derived Metrics
 
-| Module | Responsibility |
-| --- | --- |
-| `bundleAnalyzer` | JS/CSS aggregation, sizes, largest, totals |
-| `networkAnalyzer` | API-like resources, slowest, largest, status if present |
-| `cacheAnalyzer` | cache disposition from timing fields |
-| `compressionAnalyzer` | encoding inference |
-| `summaryAnalyzer` | top-level rollups |
+| Module                | Responsibility                                          |
+| --------------------- | ------------------------------------------------------- |
+| `bundleAnalyzer`      | JS/CSS aggregation, sizes, largest, totals              |
+| `networkAnalyzer`     | API-like resources, slowest, largest, status if present |
+| `cacheAnalyzer`       | cache disposition from timing fields                    |
+| `compressionAnalyzer` | encoding inference                                      |
+| `summaryAnalyzer`     | top-level rollups                                       |
 
 **Dependencies**
 
@@ -360,12 +360,12 @@ idle → collecting → stopping → idle
 
 #### 4.2.7 `reporters/*` — Output Formats
 
-| Module | Output |
-| --- | --- |
-| `jsonReporter` | Structured JSON |
-| `markdownReporter` | Generic Markdown |
-| `notionReporter` | Notion-paste-friendly Markdown |
-| `htmlReporter` (optional) | Standalone HTML |
+| Module                    | Output                         |
+| ------------------------- | ------------------------------ |
+| `jsonReporter`            | Structured JSON                |
+| `markdownReporter`        | Generic Markdown               |
+| `notionReporter`          | Notion-paste-friendly Markdown |
+| `htmlReporter` (optional) | Standalone HTML                |
 
 **Dependencies**
 
@@ -431,14 +431,14 @@ reporters → (pure utils + optional browserIo)
 
 ### 4.6 Error Handling
 
-| Case | Behavior |
-| --- | --- |
-| `start()` twice | Throw `AlreadyStartedError` (or return Result/Error — see Questions) |
-| `stop()` without start | Throw `NotStartedError` |
-| Missing Performance API | Warning in `result.warnings`; omit section |
-| Observer unsupported | Skip with warning |
-| Corrupt compare inputs | Throw `InvalidResultError` with path |
-| Download blocked | Throw / warn; still return string content |
+| Case                    | Behavior                                                             |
+| ----------------------- | -------------------------------------------------------------------- |
+| `start()` twice         | Throw `AlreadyStartedError` (or return Result/Error — see Questions) |
+| `stop()` without start  | Throw `NotStartedError`                                              |
+| Missing Performance API | Warning in `result.warnings`; omit section                           |
+| Observer unsupported    | Skip with warning                                                    |
+| Corrupt compare inputs  | Throw `InvalidResultError` with path                                 |
+| Download blocked        | Throw / warn; still return string content                            |
 
 All public methods document throw behavior in JSDoc.
 
@@ -510,25 +510,25 @@ browser-performance-benchmark/
 
 ### Why each folder exists
 
-| Path | Why |
-| --- | --- |
-| `docs/` | Durable design, ADRs, guides; not buried in code comments only |
-| `packages/core` | Isolates publishable library; prepares npm package path |
-| `src/api` | Stable facade; protects internals from accidental export |
-| `src/engine` | Lifecycle orchestration only |
-| `src/collectors` | Browser I/O boundary; easiest to mock |
-| `src/analyzers` | Pure transforms; highest test density |
-| `src/navigation` | SPA-specific lifecycle, separate from full-page load |
-| `src/compare` | Pure diff engine; reusable in CI without browser |
-| `src/reporters` | Output formats; swap without touching collectors |
-| `src/browserIo` | Download/Blob helpers isolated from Node/CI usage |
-| `src/schema` | Versioned result shape; compatibility anchor |
-| `src/utils` | Shared pure helpers (format bytes, feature detect) |
-| `tests/*` | Unit / integration / regression separation |
-| `examples/` | Manual and copy-paste verification |
-| `adapters/` | Future distributions without polluting core |
-| `.github/` | OSS process templates and CI |
-| `scripts/` | Non-library automation |
+| Path             | Why                                                            |
+| ---------------- | -------------------------------------------------------------- |
+| `docs/`          | Durable design, ADRs, guides; not buried in code comments only |
+| `packages/core`  | Isolates publishable library; prepares npm package path        |
+| `src/api`        | Stable facade; protects internals from accidental export       |
+| `src/engine`     | Lifecycle orchestration only                                   |
+| `src/collectors` | Browser I/O boundary; easiest to mock                          |
+| `src/analyzers`  | Pure transforms; highest test density                          |
+| `src/navigation` | SPA-specific lifecycle, separate from full-page load           |
+| `src/compare`    | Pure diff engine; reusable in CI without browser               |
+| `src/reporters`  | Output formats; swap without touching collectors               |
+| `src/browserIo`  | Download/Blob helpers isolated from Node/CI usage              |
+| `src/schema`     | Versioned result shape; compatibility anchor                   |
+| `src/utils`      | Shared pure helpers (format bytes, feature detect)             |
+| `tests/*`        | Unit / integration / regression separation                     |
+| `examples/`      | Manual and copy-paste verification                             |
+| `adapters/`      | Future distributions without polluting core                    |
+| `.github/`       | OSS process templates and CI                                   |
+| `scripts/`       | Non-library automation                                         |
 
 **Alternative (simpler Phase 1):** single package at `src/` without `packages/core`. Acceptable if we document a migration to packages before npm publish. **Preference:** start with `packages/core` to avoid later move pain — **pending approval (see Questions).**
 
@@ -653,19 +653,19 @@ interface BenchmarkResult {
 
 ### 6.5 Method explanations
 
-| Method | Purpose |
-| --- | --- |
-| `createBenchmark` | Construct isolated instance (tests + multi-session) |
-| `start` | Begin observers / buffered collection |
-| `stop` | Snapshot + analyze + return result |
-| `startNavigation` | Mark SPA transition start |
-| `stopNavigation` | Mark SPA transition end; attribute in-window metrics |
-| `compare` | Diff two snapshots for regression detection |
-| `toJSON` / `downloadJSON` | Persist / export machine-readable artifact |
-| `generateMarkdown` | Human PR-friendly report |
-| `generateNotion` | Paste into Notion with compatible formatting |
-| `generateHTML` | Optional shareable standalone report |
-| `getState` / `getLastResult` / `reset` | Introspection and cleanup |
+| Method                                 | Purpose                                              |
+| -------------------------------------- | ---------------------------------------------------- |
+| `createBenchmark`                      | Construct isolated instance (tests + multi-session)  |
+| `start`                                | Begin observers / buffered collection                |
+| `stop`                                 | Snapshot + analyze + return result                   |
+| `startNavigation`                      | Mark SPA transition start                            |
+| `stopNavigation`                       | Mark SPA transition end; attribute in-window metrics |
+| `compare`                              | Diff two snapshots for regression detection          |
+| `toJSON` / `downloadJSON`              | Persist / export machine-readable artifact           |
+| `generateMarkdown`                     | Human PR-friendly report                             |
+| `generateNotion`                       | Paste into Notion with compatible formatting         |
+| `generateHTML`                         | Optional shareable standalone report                 |
+| `getState` / `getLastResult` / `reset` | Introspection and cleanup                            |
 
 ### 6.6 Example usage (illustrative only — not implementation)
 
@@ -690,124 +690,124 @@ console.log(generateMarkdown(after))
 
 ### Phase 1 — Project Initialization
 
-| Field | Content |
-| --- | --- |
-| **Goal** | Establish production repo foundation with zero benchmark logic |
-| **Deliverables** | Folder structure, ESM package config, ESLint, Prettier, Vitest + happy-dom, CI stub optional, README/CONTRIBUTING/SECURITY/CODE_OF_CONDUCT skeletons, docs wiring, example placeholder |
-| **Dependencies** | Approved Phase 0 |
-| **Acceptance criteria** | `lint`, `format:check`, `test` scripts succeed; coverage tooling configured; no collectors implemented; docs describe how to run tooling |
-| **Complexity** | Low |
-| **Risks** | Over-scaffolding; workspace vs single-package decision churn |
+| Field                   | Content                                                                                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Goal**                | Establish production repo foundation with zero benchmark logic                                                                                                                         |
+| **Deliverables**        | Folder structure, ESM package config, ESLint, Prettier, Vitest + happy-dom, CI stub optional, README/CONTRIBUTING/SECURITY/CODE_OF_CONDUCT skeletons, docs wiring, example placeholder |
+| **Dependencies**        | Approved Phase 0                                                                                                                                                                       |
+| **Acceptance criteria** | `lint`, `format:check`, `test` scripts succeed; coverage tooling configured; no collectors implemented; docs describe how to run tooling                                               |
+| **Complexity**          | Low                                                                                                                                                                                    |
+| **Risks**               | Over-scaffolding; workspace vs single-package decision churn                                                                                                                           |
 
 ### Phase 2 — Core Benchmark Engine
 
-| Field | Content |
-| --- | --- |
-| **Goal** | Lifecycle + Navigation/Paint/Resource collection + JSON export |
-| **Deliverables** | `createBenchmark`, `start`, `stop`, collectors, schema v1, JSON download helper, unit/integration tests |
-| **Dependencies** | Phase 1 |
+| Field                   | Content                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Goal**                | Lifecycle + Navigation/Paint/Resource collection + JSON export                                               |
+| **Deliverables**        | `createBenchmark`, `start`, `stop`, collectors, schema v1, JSON download helper, unit/integration tests      |
+| **Dependencies**        | Phase 1                                                                                                      |
 | **Acceptance criteria** | Public start/stop tested; JSON schema documented; warnings for missing APIs; coverage gates met for new code |
-| **Complexity** | Medium |
-| **Risks** | Cross-browser timing field differences; Resource Timing buffer limits |
+| **Complexity**          | Medium                                                                                                       |
+| **Risks**               | Cross-browser timing field differences; Resource Timing buffer limits                                        |
 
 ### Phase 3 — Bundle Analyzer
 
-| Field | Content |
-| --- | --- |
-| **Goal** | Derive JS/CSS size insights from resources |
-| **Deliverables** | `bundleAnalyzer`, result section, Markdown snippet hooks, tests |
-| **Dependencies** | Phase 2 |
+| Field                   | Content                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| **Goal**                | Derive JS/CSS size insights from resources                                                 |
+| **Deliverables**        | `bundleAnalyzer`, result section, Markdown snippet hooks, tests                            |
+| **Dependencies**        | Phase 2                                                                                    |
 | **Acceptance criteria** | Totals + largest bundle correct on fixtures; encoded/decoded/transfer handled when missing |
-| **Complexity** | Medium |
-| **Risks** | Cross-origin size fields unavailable (`transferSize` 0) |
+| **Complexity**          | Medium                                                                                     |
+| **Risks**               | Cross-origin size fields unavailable (`transferSize` 0)                                    |
 
 ### Phase 4 — Network Analyzer
 
-| Field | Content |
-| --- | --- |
-| **Goal** | API-oriented network summaries |
-| **Deliverables** | fetch/XHR classification heuristics, slowest/largest, tests |
-| **Dependencies** | Phase 2 |
-| **Acceptance criteria** | Deterministic classification rules documented; fixtures cover edge cases |
-| **Complexity** | Medium |
-| **Risks** | Misclassifying static assets as APIs; missing HTTP status in Resource Timing |
+| Field                   | Content                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| **Goal**                | API-oriented network summaries                                               |
+| **Deliverables**        | fetch/XHR classification heuristics, slowest/largest, tests                  |
+| **Dependencies**        | Phase 2                                                                      |
+| **Acceptance criteria** | Deterministic classification rules documented; fixtures cover edge cases     |
+| **Complexity**          | Medium                                                                       |
+| **Risks**               | Misclassifying static assets as APIs; missing HTTP status in Resource Timing |
 
 ### Phase 5 — Navigation Benchmark
 
-| Field | Content |
-| --- | --- |
-| **Goal** | SPA navigation measurement API |
-| **Deliverables** | `startNavigation` / `stopNavigation`, segment results, tests |
-| **Dependencies** | Phase 2 (resources) |
+| Field                   | Content                                                          |
+| ----------------------- | ---------------------------------------------------------------- |
+| **Goal**                | SPA navigation measurement API                                   |
+| **Deliverables**        | `startNavigation` / `stopNavigation`, segment results, tests     |
+| **Dependencies**        | Phase 2 (resources)                                              |
 | **Acceptance criteria** | Resources attributed within window; nested/illegal calls handled |
-| **Complexity** | Medium–High |
-| **Risks** | Soft navigations without clear marks; concurrent navigations |
+| **Complexity**          | Medium–High                                                      |
+| **Risks**               | Soft navigations without clear marks; concurrent navigations     |
 
 ### Phase 6 — Cache & Compression
 
-| Field | Content |
-| --- | --- |
-| **Goal** | Best-effort cache/encoding detection |
-| **Deliverables** | analyzers + docs of limitations + tests |
-| **Dependencies** | Phase 2 |
-| **Acceptance criteria** | Heuristics documented; unknown → explicit `unknown` |
-| **Complexity** | Medium |
-| **Risks** | Browser-specific timing zero patterns; false positives |
+| Field                   | Content                                                |
+| ----------------------- | ------------------------------------------------------ |
+| **Goal**                | Best-effort cache/encoding detection                   |
+| **Deliverables**        | analyzers + docs of limitations + tests                |
+| **Dependencies**        | Phase 2                                                |
+| **Acceptance criteria** | Heuristics documented; unknown → explicit `unknown`    |
+| **Complexity**          | Medium                                                 |
+| **Risks**               | Browser-specific timing zero patterns; false positives |
 
 ### Phase 7 — Report Generator
 
-| Field | Content |
-| --- | --- |
-| **Goal** | Human-readable exports |
-| **Deliverables** | Markdown, Notion Markdown, optional HTML; download helpers; examples |
-| **Dependencies** | Phases 2–6 (consume full result) |
-| **Acceptance criteria** | Golden-file tests for report output stability |
-| **Complexity** | Medium |
-| **Risks** | Brittle string snapshots; Notion format drift |
+| Field                   | Content                                                              |
+| ----------------------- | -------------------------------------------------------------------- |
+| **Goal**                | Human-readable exports                                               |
+| **Deliverables**        | Markdown, Notion Markdown, optional HTML; download helpers; examples |
+| **Dependencies**        | Phases 2–6 (consume full result)                                     |
+| **Acceptance criteria** | Golden-file tests for report output stability                        |
+| **Complexity**          | Medium                                                               |
+| **Risks**               | Brittle string snapshots; Notion format drift                        |
 
 ### Phase 8 — Comparison Engine
 
-| Field | Content |
-| --- | --- |
-| **Goal** | Before/after regression analysis |
-| **Deliverables** | `compare`, comparison reports, threshold options, tests |
-| **Dependencies** | Phase 2 schema + Phase 7 for report rendering |
+| Field                   | Content                                                    |
+| ----------------------- | ---------------------------------------------------------- |
+| **Goal**                | Before/after regression analysis                           |
+| **Deliverables**        | `compare`, comparison reports, threshold options, tests    |
+| **Dependencies**        | Phase 2 schema + Phase 7 for report rendering              |
 | **Acceptance criteria** | Stable diff keys; schema mismatch errors; regression tests |
-| **Complexity** | Medium–High |
-| **Risks** | Non-deterministic resource ordering; URL volatility |
+| **Complexity**          | Medium–High                                                |
+| **Risks**               | Non-deterministic resource ordering; URL volatility        |
 
 ### Phase 9 — Bookmarklet
 
-| Field | Content |
-| --- | --- |
-| **Goal** | One-click in-page runner for authenticated apps |
-| **Deliverables** | Build pipeline to single-file IIFE, usage docs, manual test guide |
-| **Dependencies** | Phases 2–8 core API stability |
-| **Acceptance criteria** | Works on sample authenticated demo; CSP limitations documented |
-| **Complexity** | Medium |
-| **Risks** | CSP blocks; minification breakage |
+| Field                   | Content                                                           |
+| ----------------------- | ----------------------------------------------------------------- |
+| **Goal**                | One-click in-page runner for authenticated apps                   |
+| **Deliverables**        | Build pipeline to single-file IIFE, usage docs, manual test guide |
+| **Dependencies**        | Phases 2–8 core API stability                                     |
+| **Acceptance criteria** | Works on sample authenticated demo; CSP limitations documented    |
+| **Complexity**          | Medium                                                            |
+| **Risks**               | CSP blocks; minification breakage                                 |
 
 ### Phase 10 — Browser Extension
 
-| Field | Content |
-| --- | --- |
-| **Goal** | MV3 extension UI around core |
-| **Deliverables** | Extension package, permissions minimalism, docs |
-| **Dependencies** | Core API; bookmarklet lessons |
+| Field                   | Content                                                |
+| ----------------------- | ------------------------------------------------------ |
+| **Goal**                | MV3 extension UI around core                           |
+| **Deliverables**        | Extension package, permissions minimalism, docs        |
+| **Dependencies**        | Core API; bookmarklet lessons                          |
 | **Acceptance criteria** | Start/stop/download from popup/panel; store no secrets |
-| **Complexity** | High |
-| **Risks** | Permission review; content-script isolation |
+| **Complexity**          | High                                                   |
+| **Risks**               | Permission review; content-script isolation            |
 
 ### Phase 11 — CLI / Playwright / GitHub Action / CI
 
-| Field | Content |
-| --- | --- |
-| **Goal** | Automation & CI integration |
-| **Deliverables** | Playwright helper, CLI, Action, authenticated storageState guide |
-| **Dependencies** | Core + compare + reporters |
-| **Acceptance criteria** | Headless run produces JSON; Action comments/artifacts optional |
-| **Complexity** | High |
-| **Risks** | Auth complexity; flake; browser binary management |
+| Field                   | Content                                                          |
+| ----------------------- | ---------------------------------------------------------------- |
+| **Goal**                | Automation & CI integration                                      |
+| **Deliverables**        | Playwright helper, CLI, Action, authenticated storageState guide |
+| **Dependencies**        | Core + compare + reporters                                       |
+| **Acceptance criteria** | Headless run produces JSON; Action comments/artifacts optional   |
+| **Complexity**          | High                                                             |
+| **Risks**               | Auth complexity; flake; browser binary management                |
 
 **Workflow rule (all phases):** PLAN → APPROVAL → IMPLEMENT → TESTS → RUN → REVIEW → REFACTOR → DOCS → APPROVAL → NEXT.
 
@@ -817,12 +817,12 @@ console.log(generateMarkdown(after))
 
 ### 8.1 Framework
 
-| Tool | Role |
-| --- | --- |
-| **Vitest** | Unit, integration, regression runner |
-| **happy-dom** (or jsdom) | Lightweight DOM / browser globals |
-| Custom mocks | `performance`, `PerformanceObserver`, Resource entries |
-| Golden files | Reporter output stability |
+| Tool                     | Role                                                   |
+| ------------------------ | ------------------------------------------------------ |
+| **Vitest**               | Unit, integration, regression runner                   |
+| **happy-dom** (or jsdom) | Lightweight DOM / browser globals                      |
+| Custom mocks             | `performance`, `PerformanceObserver`, Resource entries |
+| Golden files             | Reporter output stability                              |
 
 ### 8.2 Coverage Goals
 
@@ -1085,19 +1085,19 @@ Singleton may be added later for bookmarklet DX.
 
 These are **proposals only**, not assumptions in force:
 
-| Topic | Proposed default |
-| --- | --- |
-| Layout | `packages/core` from Phase 1 |
-| Errors | Throw typed errors |
-| Navigation | Requires active `start()` collection |
-| Web Vitals | Optional flag; implement after Phase 2 core timings |
-| HTML report | Include in Phase 7 as optional exporter |
-| Singleton | Factory only until Phase 9 |
-| Redaction | Off by default; helper available |
-| Resource cap | 1000 entries |
-| Types | JS + JSDoc |
-| Node pure modules | Yes from Phase 8 |
-| Auth story | In-page first |
+| Topic             | Proposed default                                    |
+| ----------------- | --------------------------------------------------- |
+| Layout            | `packages/core` from Phase 1                        |
+| Errors            | Throw typed errors                                  |
+| Navigation        | Requires active `start()` collection                |
+| Web Vitals        | Optional flag; implement after Phase 2 core timings |
+| HTML report       | Include in Phase 7 as optional exporter             |
+| Singleton         | Factory only until Phase 9                          |
+| Redaction         | Off by default; helper available                    |
+| Resource cap      | 1000 entries                                        |
+| Types             | JS + JSDoc                                          |
+| Node pure modules | Yes from Phase 8                                    |
+| Auth story        | In-page first                                       |
 
 ---
 

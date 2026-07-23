@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Test / coverage
+coverage/
+.nyc_output/
+
+# Build outputs (future bookmarklet / extension bundles)
+dist/
+build/
+*.tsbuildinfo
+
+# Logs and debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment and local overrides
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Vitest / Vite caches
+.vite/
+.vitest/
+
+# Temporary files
+*.log
+tmp/
+temp/

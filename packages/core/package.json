@@ -1,0 +1,28 @@
+{
+  "name": "browser-performance-benchmark",
+  "version": "0.1.0",
+  "description": "Browser-native performance benchmarking core library",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "keywords": [
+    "performance",
+    "benchmark",
+    "browser",
+    "navigation-timing",
+    "resource-timing",
+    "web-vitals"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false
+}
