@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Perf Benchmark</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Perf Benchmark</h1>
+      <p class="sub">In-page capture · no secrets stored</p>
+    </header>
+
+    <p id="status" class="status" role="status">Ready</p>
+
+    <div class="row">
+      <button type="button" id="btn-start" data-command="start">Start</button>
+      <button type="button" id="btn-stop" data-command="stop">Stop</button>
+    </div>
+    <div class="row">
+      <button type="button" id="btn-json" data-command="downloadJSON" disabled>JSON</button>
+      <button type="button" id="btn-md" data-command="downloadMarkdown" disabled>Markdown</button>
+      <button type="button" id="btn-reset" data-command="reset">Reset</button>
+    </div>
+
+    <p class="hint">
+      Uses <code>activeTab</code> only. Restricted pages (chrome://) are unsupported.
+    </p>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

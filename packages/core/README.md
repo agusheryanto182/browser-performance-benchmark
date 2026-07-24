@@ -2,7 +2,7 @@
 
 ## Phase status
 
-**Phase 9 — Bookmarklet** (core APIs stable; adapter in `adapters/bookmarklet`)
+**Phase 10 — Browser Extension** (core APIs stable; adapters in `adapters/`)
 
 ```js
 import { createBenchmark, compare, generateMarkdown } from 'browser-performance-benchmark'
@@ -13,23 +13,25 @@ const result = bench.stop()
 console.log(generateMarkdown(result))
 ```
 
-Bookmarklet build (repo root):
+Build adapters (repo root):
 
 ```bash
 npm run build
+# bookmarklet → adapters/bookmarklet/dist
+# extension  → adapters/extension/dist  (load unpacked)
 ```
 
 ## Key exports
 
-| Export                                 | Description                                |
-| -------------------------------------- | ------------------------------------------ |
-| `createBenchmark`                      | Factory with lifecycle + reports + compare |
-| `compare` / `formatComparisonMarkdown` | Pure Node-safe comparison                  |
-| `SCHEMA_VERSION`                       | `1.4.0`                                    |
-| `PHASE`                                | `9`                                        |
+| Export                | Description                                |
+| --------------------- | ------------------------------------------ |
+| `createBenchmark`     | Factory with lifecycle + reports + compare |
+| `compare` / reporters | Pure Node-safe helpers                     |
+| `SCHEMA_VERSION`      | `1.4.0`                                    |
+| `PHASE`               | `10`                                       |
 
 ## Coming next
 
-- Phase 10: Browser extension (MV3)
+- Phase 11: CLI / Playwright / GitHub Action
 
-See repository `docs/api/public-api.md` and `docs/guides/bookmarklet.md`.
+See `docs/guides/extension.md` and `docs/guides/bookmarklet.md`.

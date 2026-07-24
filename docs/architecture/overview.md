@@ -4,21 +4,22 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 9 — Bookmarklet**
+**Phase 10 — Browser Extension (MV3)**
 
 Implemented:
 
-- Phases 2–8 core library (collect → analyze → report → compare)
-- `adapters/bookmarklet` floating panel + page singleton
-- `npm run build` → single-file minified IIFE (`esbuild`)
-- Authenticated demo page + CSP limitations guide
+- Phases 2–9 core + bookmarklet
+- `adapters/extension` Chrome/Edge MV3 popup (`activeTab` + `scripting`)
+- MAIN-world page IIFE injection (no secrets stored)
+- `npm run build` produces bookmarklet + extension packages
 
-Not yet: browser extension, CLI / Playwright / GitHub Action.
+Not yet: CLI / Playwright / GitHub Action.
 
 ## Dependency direction
 
 ```text
-adapters/bookmarklet → packages/core (api)
+adapters/bookmarklet → packages/core
+adapters/extension   → packages/core
 adapters → api → engine → collectors
                 ↘ analyzers / navigation
 api → reporters / compare
@@ -28,8 +29,7 @@ Core never imports adapters.
 
 ## Result schema
 
-`schemaVersion: "1.4.0"` — see [public-api.md](../api/public-api.md).  
-Comparison documents use `COMPARISON_SCHEMA_VERSION: "1.0.0"`.
+`schemaVersion: "1.4.0"` — see [public-api.md](../api/public-api.md).
 
 ## Related ADRs
 

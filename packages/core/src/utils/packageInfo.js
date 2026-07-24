@@ -14,10 +14,10 @@ export const PACKAGE_NAME = 'browser-performance-benchmark'
 /**
  * Implementation phase marker.
  */
-export const PHASE = 9
+export const PHASE = 10
 
 /**
  * Short description of what this phase includes.
  */
 export const PHASE_STATUS =
-  'Phase 9: Bookmarklet adapter (single-file IIFE build + in-page floating panel).'
+  'Phase 10: MV3 browser extension (activeTab + scripting, MAIN-world core injection).'

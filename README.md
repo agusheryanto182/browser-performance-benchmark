@@ -17,10 +17,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 6     | Cache & Compression               | Approved                         |
 | 7     | Report Generator                  | Approved                         |
 | 8     | Comparison Engine                 | Approved                         |
-| 9     | Bookmarklet                       | **Complete — awaiting approval** |
-| 10+   | Extension, CLI / CI               | Not started                      |
+| 9     | Bookmarklet                       | Approved                         |
+| 10    | Browser Extension (MV3)           | **Complete — awaiting approval** |
+| 11    | CLI / Playwright / Action         | Not started                      |
 
-Phase 9 ships a single-file bookmarklet IIFE (`npm run build`) for in-page authenticated capture.
+Phase 10 ships a Chrome/Edge MV3 extension (`npm run build` → `adapters/extension/dist`).
 
 ## Requirements
 
@@ -98,6 +99,7 @@ scripts/           Repo automation
 - [Public API](docs/api/public-api.md)
 - [Manual testing guide](docs/guides/manual-testing.md)
 - [Bookmarklet guide](docs/guides/bookmarklet.md)
+- [Extension guide](docs/guides/extension.md)
 - [Decisions](docs/decisions/)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

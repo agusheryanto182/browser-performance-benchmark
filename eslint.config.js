@@ -14,8 +14,7 @@ export default [
       '**/coverage/**',
       '**/dist/**',
       '**/.vite/**',
-      // Future adapters not yet linted until implemented (extension/cli/…).
-      'adapters/extension/**',
+      // Future adapters not yet linted until implemented (cli/…).
       'adapters/playwright/**',
       'adapters/cli/**',
       'adapters/github-action/**',
@@ -82,6 +81,15 @@ export default [
     files: ['**/schema/types.js'],
     rules: {
       'jsdoc/require-jsdoc': 'off',
+    },
+  },
+  // Extension popup talks to the chrome.* APIs.
+  {
+    files: ['adapters/extension/src/popup/popup.js'],
+    languageOptions: {
+      globals: {
+        chrome: 'readonly',
+      },
     },
   },
   eslintConfigPrettier,

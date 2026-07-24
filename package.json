@@ -16,8 +16,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck:jsdoc": "tsc -p jsconfig.json --noEmit",
-    "build": "node scripts/build-bookmarklet.mjs",
+    "build": "node scripts/build-all.mjs",
     "build:bookmarklet": "node scripts/build-bookmarklet.mjs",
+    "build:extension": "node scripts/build-extension.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck:jsdoc && npm run test:coverage",
     "check:fix": "npm run format:check && npm run lint:fix && npm run typecheck:jsdoc",
     "check:all": "npm run format:check && npm run lint:fix && npm run typecheck:jsdoc && npm run test:coverage && npm run build"

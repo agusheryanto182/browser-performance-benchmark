@@ -6,9 +6,9 @@ Verification Gate: see section in `SKILL.md`
 
 ## Current repo state
 
-- Phases 0–8 approved/complete; Phase 9 bookmarklet implemented (awaiting Verification Gate + approval)
+- Phases 0–9 approved/complete; Phase 10 MV3 extension implemented (awaiting Verification Gate + approval)
 - Core exports lifecycle, analyzers, reporters, `compare`, schema `1.4.0` / comparison `1.0.0`
-- Bookmarklet IIFE via `npm run build` (esbuild)
+- `npm run build` → bookmarklet IIFE + extension package (esbuild)
 - Quality via root scripts; CI: format, lint, typecheck, coverage, build
 
 ## Phases
