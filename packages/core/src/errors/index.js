@@ -5,8 +5,10 @@
 export {
   AlreadyStartedError,
   BenchmarkError,
+  InvalidResultError,
   NavigationAlreadyStartedError,
   NavigationNotStartedError,
   NotStartedError,
+  SchemaMismatchError,
   UnsupportedEnvironmentError,
 } from './BenchmarkError.js'

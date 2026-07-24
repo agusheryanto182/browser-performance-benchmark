@@ -4,16 +4,17 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 7 — Report Generator**
+**Phase 8 — Comparison Engine**
 
 Implemented:
 
-- Phases 2–6 engine, collectors, analyzers, SPA navigation, cache/compression
-- Pure reporters: `generateMarkdown`, `generateNotion`, `generateHTML`, `generateJSON`
-- Browser download helpers for Markdown / Notion / HTML / JSON
-- Schema remains `1.4.0` (reports consume results; no shape change)
+- Phases 2–7 engine, collectors, analyzers, SPA navigation, cache/compression, reporters
+- Pure `compare(before, after, options?)` with stable metric keys and thresholds
+- `formatComparisonMarkdown` comparison reports
+- Typed errors: `InvalidResultError`, `SchemaMismatchError`
+- BenchmarkResult schema remains `1.4.0`; comparison schema `1.0.0`
 
-Not yet: compare engine, adapters.
+Not yet: adapters (bookmarklet, extension, CLI / Action).
 
 ## Dependency direction
 
@@ -22,12 +23,13 @@ adapters → api → engine → collectors
                 ↘ analyzers
                 ↘ navigation (SPA segments)
 api → reporters
-reporters → (pure utils + optional browserIo for downloads)
+api → compare
 ```
 
 ## Result schema
 
-`schemaVersion: "1.4.0"` — see [public-api.md](../api/public-api.md).
+`schemaVersion: "1.4.0"` — see [public-api.md](../api/public-api.md).  
+Comparison documents use `COMPARISON_SCHEMA_VERSION: "1.0.0"`.
 
 ## Related ADRs
 

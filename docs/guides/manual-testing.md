@@ -24,38 +24,34 @@ node packages/core/examples/phase4-network.mjs
 node packages/core/examples/phase5-spa-navigation.mjs
 node packages/core/examples/phase6-cache-compression.mjs
 node packages/core/examples/phase7-reports.mjs
+node packages/core/examples/phase8-compare.mjs
 ```
 
-## Browser smoke (reports — Phase 7)
+## Browser / CI smoke (compare — Phase 8)
 
 ```js
-import { createBenchmark, generateMarkdown } from 'browser-performance-benchmark'
+import { compare, formatComparisonMarkdown } from 'browser-performance-benchmark'
 
-const bench = createBenchmark()
-bench.start()
-// interact / let the page load, then:
-const result = bench.stop()
-console.log(generateMarkdown(result, { title: 'Local smoke' }))
-bench.downloadMarkdown('benchmark-report.md', result)
-bench.downloadHTML('benchmark-report.html', result)
+// Load two saved JSON results (before/after deploy), then:
+const diff = compare(before, after, { percentThreshold: 5 })
+console.log(diff.summary)
+console.log(formatComparisonMarkdown(diff))
 ```
 
 ### Expected
 
-| Check           | Expected                                       |
-| --------------- | ---------------------------------------------- |
-| `PHASE`         | `7`                                            |
-| `schemaVersion` | `'1.4.0'`                                      |
-| Markdown        | Starts with `#` title; includes Meta / Bundles |
-| Notion          | Includes paste callout                         |
-| HTML            | Starts with `<!DOCTYPE html>`                  |
-| Downloads       | Trigger `.md` / `.html` file saves in browser  |
+| Check                 | Expected                               |
+| --------------------- | -------------------------------------- |
+| `PHASE`               | `8`                                    |
+| `diff.schemaVersion`  | `'1.0.0'`                              |
+| Major schema mismatch | throws `SchemaMismatchError`           |
+| Resource order        | ignored (matched by URL)               |
+| Markdown              | includes Summary / Metrics / Resources |
 
 ### Actual
 
-Record browser/OS outcomes when validating a release.
+Record outcomes when validating a release.
 
 ## Out of scope (later phases)
 
-- Compare engine (Phase 8)
-- Bookmarklet / extension packaging
+- Bookmarklet / extension / CLI packaging

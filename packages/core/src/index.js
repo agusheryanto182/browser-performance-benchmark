@@ -1,7 +1,7 @@
 /**
  * Public entry point for the browser-performance-benchmark core package.
  *
- * Phase 7 adds Markdown / Notion / HTML report generators and download helpers.
+ * Phase 8 adds before/after comparison (`compare`) and comparison Markdown reports.
  *
  * @module browser-performance-benchmark
  */
@@ -15,6 +15,8 @@ export {
   UnsupportedEnvironmentError,
   NavigationAlreadyStartedError,
   NavigationNotStartedError,
+  InvalidResultError,
+  SchemaMismatchError,
 } from './errors/index.js'
 export { createBenchmark, PerformanceBenchmark } from './api/createBenchmark.js'
 export {
@@ -40,3 +42,10 @@ export {
   escapeHtml,
   normalizeReportOptions,
 } from './reporters/index.js'
+export {
+  compare,
+  formatComparisonMarkdown,
+  normalizeCompareOptions,
+  COMPARE_METRICS,
+  COMPARISON_SCHEMA_VERSION,
+} from './compare/index.js'

@@ -14,10 +14,10 @@ export const PACKAGE_NAME = 'browser-performance-benchmark'
 /**
  * Implementation phase marker.
  */
-export const PHASE = 7
+export const PHASE = 8
 
 /**
  * Short description of what this phase includes.
  */
 export const PHASE_STATUS =
-  'Phase 7: Report generators (Markdown, Notion Markdown, optional HTML) + download helpers.'
+  'Phase 8: Comparison engine (compare before/after, thresholds, comparison Markdown reports).'

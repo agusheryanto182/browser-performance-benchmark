@@ -6,8 +6,8 @@ Verification Gate: see section in `SKILL.md`
 
 ## Current repo state
 
-- Phases 0–6 approved/complete; Phase 7 reports implemented (awaiting Verification Gate + approval)
-- Core exports lifecycle + SPA nav APIs, analyzers, reporters, schema `1.4.0`
+- Phases 0–7 approved/complete; Phase 8 compare implemented (awaiting Verification Gate + approval)
+- Core exports lifecycle, analyzers, reporters, `compare`, schema `1.4.0` / comparison `1.0.0`
 - Quality via root scripts; CI: format, lint, typecheck, coverage
 - No `npm run build` yet (plain ESM core)
 

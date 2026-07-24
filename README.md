@@ -15,10 +15,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 4     | Network Analyzer                  | Approved                         |
 | 5     | SPA Navigation Benchmark          | Approved                         |
 | 6     | Cache & Compression               | Approved                         |
-| 7     | Report Generator                  | **Complete — awaiting approval** |
-| 8+    | Compare, adapters                 | Not started                      |
+| 7     | Report Generator                  | Approved                         |
+| 8     | Comparison Engine                 | **Complete — awaiting approval** |
+| 9+    | Adapters (bookmarklet → CI)       | Not started                      |
 
-Phase 7 adds Markdown, Notion-flavored Markdown, and optional HTML report exporters.
+Phase 8 adds `compare(before, after)` with thresholds and comparison Markdown reports.
 
 ## Requirements
 
@@ -48,15 +49,22 @@ Useful scripts:
 ## Usage (browser)
 
 ```js
-import { createBenchmark, generateMarkdown } from 'browser-performance-benchmark'
+import {
+  createBenchmark,
+  generateMarkdown,
+  compare,
+  formatComparisonMarkdown,
+} from 'browser-performance-benchmark'
 
 const bench = createBenchmark()
 bench.start()
 // ... interact with the page ...
-const result = bench.stop()
-console.log(generateMarkdown(result))
-bench.downloadMarkdown('benchmark-report.md', result)
-bench.downloadJSON('benchmark-result.json', result)
+const after = bench.stop()
+console.log(generateMarkdown(after))
+
+// Compare against a previously saved JSON result:
+// const diff = compare(before, after)
+// console.log(formatComparisonMarkdown(diff))
 ```
 
 ## Examples
@@ -69,6 +77,7 @@ node packages/core/examples/phase4-network.mjs
 node packages/core/examples/phase5-spa-navigation.mjs
 node packages/core/examples/phase6-cache-compression.mjs
 node packages/core/examples/phase7-reports.mjs
+node packages/core/examples/phase8-compare.mjs
 ```
 
 ## Workspace layout

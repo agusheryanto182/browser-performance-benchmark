@@ -71,3 +71,33 @@ export class NavigationNotStartedError extends BenchmarkError {
     this.name = 'NavigationNotStartedError'
   }
 }
+
+/** Thrown when compare() receives a malformed BenchmarkResult. */
+export class InvalidResultError extends BenchmarkError {
+  /**
+   * @param {string} message
+   * @param {string} [path] Dot-path into the invalid input (e.g. `before.meta`).
+   */
+  constructor(message, path = '') {
+    super(message, 'INVALID_RESULT')
+    this.name = 'InvalidResultError'
+    /** @type {string} */
+    this.path = path
+  }
+}
+
+/** Thrown when before/after schema major versions are incompatible. */
+export class SchemaMismatchError extends BenchmarkError {
+  /**
+   * @param {string} message
+   * @param {{ before?: string, after?: string }} [versions]
+   */
+  constructor(message, versions = {}) {
+    super(message, 'SCHEMA_MISMATCH')
+    this.name = 'SchemaMismatchError'
+    /** @type {string|undefined} */
+    this.beforeSchemaVersion = versions.before
+    /** @type {string|undefined} */
+    this.afterSchemaVersion = versions.after
+  }
+}

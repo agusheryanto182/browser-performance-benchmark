@@ -3,6 +3,7 @@ import { NotStartedError, UnsupportedEnvironmentError } from '../errors/index.js
 import { downloadJsonFile } from '../browserIo/downloadJson.js'
 import { downloadTextFile } from '../browserIo/downloadText.js'
 import { generateHTML, generateMarkdown, generateNotion } from '../reporters/index.js'
+import { compare as compareResults, formatComparisonMarkdown } from '../compare/index.js'
 
 /**
  * Public facade wrapping BenchmarkEngine.
@@ -187,6 +188,31 @@ export class PerformanceBenchmark {
   downloadHTML(filename = 'benchmark-report.html', result, options = {}) {
     const text = this.generateHTML(result, options)
     downloadTextFile(filename, text, 'text/html;charset=utf-8')
+  }
+
+  /**
+   * Compare two BenchmarkResult documents (pure helper on the facade).
+   *
+   * @param {import('../schema/types.js').BenchmarkResult} before
+   * @param {import('../schema/types.js').BenchmarkResult} after
+   * @param {import('../compare/options.js').CompareOptions} [options]
+   * @returns {import('../compare/compare.js').ComparisonResult}
+   */
+  compare(before, after, options = {}) {
+    return compareResults(before, after, options)
+  }
+
+  /**
+   * Compare two results and return a Markdown comparison report.
+   *
+   * @param {import('../schema/types.js').BenchmarkResult} before
+   * @param {import('../schema/types.js').BenchmarkResult} after
+   * @param {import('../compare/options.js').CompareOptions & { title?: string }} [options]
+   * @returns {string}
+   */
+  generateComparisonMarkdown(before, after, options = {}) {
+    const comparison = compareResults(before, after, options)
+    return formatComparisonMarkdown(comparison, { title: options.title })
   }
 }
 

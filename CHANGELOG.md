@@ -9,14 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Phase 8 comparison engine: `compare(before, after, options?)` with stable metric keys and thresholds.
+- `formatComparisonMarkdown` comparison reports; facade `compare` / `generateComparisonMarkdown`.
+- Errors: `InvalidResultError`, `SchemaMismatchError`.
+- `COMPARISON_SCHEMA_VERSION` (`1.0.0`).
+- Golden-file + regression tests for compare.
+- Example `phase8-compare.mjs`.
+
+### Added (earlier unreleased)
+
 - Phase 7 report generators: `generateMarkdown`, `generateNotion`, `generateHTML`, `generateJSON`.
 - Instance helpers: `downloadMarkdown`, `downloadNotion`, `downloadHTML`.
 - Shared `downloadTextFile` browser I/O helper.
 - Golden-file snapshots for Markdown / Notion / HTML stability.
 - Example `phase7-reports.mjs`.
-
-### Added (earlier unreleased)
-
 - Phase 6 cache & compression analyzers (`result.cache`, `result.compression`).
 - Helpers: `analyzeCache`, `classifyCacheDisposition`, `analyzeCompression`, `classifyCompression`, markdown snippets.
 - Optional resource fields: `deliveryType`, `contentEncoding`.
@@ -34,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Notes
 
-- Compare engine is not included yet (Phase 8).
+- Adapters (bookmarklet / extension / CLI) are not included yet (Phases 9–11).
 - Cache/compression classifications remain best-effort; see public API docs for heuristics.
 ## [0.1.0] - 2026-07-23
 

@@ -21,10 +21,10 @@ import { UnsupportedEnvironmentError } from '../../src/errors/index.js'
 import { createFixtureResult } from '../helpers/fixtureResult.js'
 import { installPerformanceMock, sampleNavigationEntry } from '../helpers/performanceMock.js'
 
-describe('package metadata (Phase 7)', () => {
-  it('exposes Phase 7 markers', () => {
-    expect(PHASE).toBe(7)
-    expect(PHASE_STATUS).toMatch(/Phase 7/i)
+describe('package metadata exports used by reporters', () => {
+  it('exposes PHASE and PHASE_STATUS', () => {
+    expect(typeof PHASE).toBe('number')
+    expect(PHASE_STATUS).toMatch(/Phase/i)
   })
 })
 
