@@ -1,17 +1,18 @@
-# Authenticated Applications (preview)
+# Authenticated Applications
 
-Full guidance arrives with bookmarklet / extension / Playwright phases.
+The core library is meant to run **inside an already-authenticated browser session**.
 
-## Design intent
+- Cookies / storage for that origin are already present
+- The toolkit never asks for or stores passwords
+- Reports may include internal URLs — enable redaction when needed
 
-The core library is meant to run **inside the user’s already-authenticated browser session**.
+## In-page (Phases 9–10)
 
-That means:
+- Bookmarklet / extension run on the page you already logged into
+- See [bookmarklet.md](./bookmarklet.md) and [extension.md](./extension.md)
 
-- Cookies and auth headers are already present
-- The library must not ask for or store credentials
-- Reports may still include internal URLs — use redaction options when available (Phase 2+)
+## Automation (Phase 11)
 
-## Phase 1 status
-
-No in-page runner yet. Use this document as a placeholder for upcoming guides.
+- Capture auth once with Playwright `storageState`
+- Reuse `auth.json` for headless `bpb run`
+- See [ci-authenticated.md](./ci-authenticated.md)

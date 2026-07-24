@@ -1,39 +1,44 @@
 # Public API
 
-Phase 10 adds a Chrome/Edge MV3 extension adapter. Core APIs from Phases 2–8 remain unchanged.
+Phase 11 adds CLI / Playwright / GitHub Action adapters. Core APIs remain unchanged.
 
 ## Package metadata
 
 | Export                      | Type     | Description |
 | --------------------------- | -------- | ----------- |
-| `PHASE`                     | `number` | `10`        |
+| `PHASE`                     | `number` | `11`        |
 | `SCHEMA_VERSION`            | `string` | `1.4.0`     |
 | `COMPARISON_SCHEMA_VERSION` | `string` | `1.0.0`     |
 
-## Extension (Phase 10)
+## CLI (Phase 11)
 
-Load unpacked from `adapters/extension/dist` after `npm run build`.
+```bash
+npm run bpb -- help
+npm run bpb -- run --url <url> --out after.json [--storage-state auth.json]
+npm run bpb -- compare --before before.json --after after.json --out diff.md
+```
 
-| Surface                    | Description                             |
-| -------------------------- | --------------------------------------- |
-| Popup                      | Start / stop / download JSON & Markdown |
-| `window.__BPB_EXTENSION__` | MAIN-world controller after inject      |
-| Permissions                | `activeTab`, `scripting` only           |
+## Playwright helper
 
-See [extension guide](../guides/extension.md).
+```js
+import { runBenchmarkForUrl, collectBenchmarkOnPage } from '../adapters/playwright/src/index.js'
+```
 
-## Bookmarklet (Phase 9)
+Requires `npm run build` (page-runner IIFE) and `npx playwright install chromium`.
 
-| Path                                                | Description        |
-| --------------------------------------------------- | ------------------ |
-| `adapters/bookmarklet/dist/bpb-bookmarklet.iife.js` | Minified IIFE      |
-| `window.__BPB_BOOKMARKLET__`                        | Runtime controller |
+## GitHub Action
 
-## Comparison / reports
+```yaml
+- uses: ./adapters/github-action
+  with:
+    before: before.json
+    after: after.json
+```
 
-`compare`, `formatComparisonMarkdown`, `generateMarkdown` / `Notion` / `HTML` — see earlier phase sections in git history or guides.
+## Extension / Bookmarklet
 
-## Not in Phase 10
+See [extension.md](../guides/extension.md) and [bookmarklet.md](../guides/bookmarklet.md).
 
-- CLI / Playwright / GitHub Action (Phase 11)
-- Firefox-first packaging
+## Compare / reports
+
+`compare`, `formatComparisonMarkdown`, `generateMarkdown` / `Notion` / `HTML`.

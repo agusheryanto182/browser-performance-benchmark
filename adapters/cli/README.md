@@ -1,0 +1,33 @@
+# CLI (`bpb`)
+
+```bash
+node adapters/cli/bin/bpb.mjs help
+```
+
+## Commands
+
+### `run` (needs Playwright + built page-runner)
+
+```bash
+npm run build
+npx playwright install chromium
+
+node adapters/cli/bin/bpb.mjs run \
+  --url http://localhost:4173/demo/authenticated-demo.html \
+  --out after.json \
+  --storage-state auth.json \
+  --settle-ms 500
+```
+
+### `compare` (Node-only, no browser)
+
+```bash
+node adapters/cli/bin/bpb.mjs compare \
+  --before before.json \
+  --after after.json \
+  --out diff.md \
+  --out-json diff.json \
+  --fail-on-regression
+```
+
+Exit code `1` when `--fail-on-regression` and regressions exist.

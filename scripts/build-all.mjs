@@ -24,4 +24,5 @@ function run(script) {
 
 run('scripts/build-bookmarklet.mjs')
 run('scripts/build-extension.mjs')
-console.log('build complete: bookmarklet + extension')
+run('scripts/build-page-runner.mjs')
+console.log('build complete: bookmarklet + extension + page-runner')

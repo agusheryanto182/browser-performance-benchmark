@@ -2,12 +2,12 @@
 
 Distribution adapters wrap `packages/core` and must not contain collection logic of their own.
 
-| Adapter          | Phase | Status                                      |
-| ---------------- | ----- | ------------------------------------------- |
-| `bookmarklet/`   | 9     | Implemented (IIFE + panel)                  |
-| `extension/`     | 10    | Implemented (MV3 popup + MAIN-world inject) |
-| `playwright/`    | 11    | Planned                                     |
-| `cli/`           | 11    | Planned                                     |
-| `github-action/` | 11    | Planned                                     |
+| Adapter          | Phase | Status                                           |
+| ---------------- | ----- | ------------------------------------------------ |
+| `bookmarklet/`   | 9     | Implemented (IIFE + panel)                       |
+| `extension/`     | 10    | Implemented (MV3 popup + MAIN-world inject)      |
+| `playwright/`    | 11    | Implemented (page-runner + `runBenchmarkForUrl`) |
+| `cli/`           | 11    | Implemented (`bpb run` / `bpb compare`)          |
+| `github-action/` | 11    | Implemented (composite compare action)           |
 
-See [bookmarklet/README.md](./bookmarklet/README.md) and [extension/README.md](./extension/README.md).
+See each adapter README and [docs/guides/ci-authenticated.md](../docs/guides/ci-authenticated.md).

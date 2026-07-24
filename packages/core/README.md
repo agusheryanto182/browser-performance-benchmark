@@ -2,23 +2,15 @@
 
 ## Phase status
 
-**Phase 10 — Browser Extension** (core APIs stable; adapters in `adapters/`)
+**Phase 11 — CLI / Playwright / GitHub Action** (core APIs stable)
 
 ```js
 import { createBenchmark, compare, generateMarkdown } from 'browser-performance-benchmark'
-
-const bench = createBenchmark()
-bench.start()
-const result = bench.stop()
-console.log(generateMarkdown(result))
 ```
-
-Build adapters (repo root):
 
 ```bash
 npm run build
-# bookmarklet → adapters/bookmarklet/dist
-# extension  → adapters/extension/dist  (load unpacked)
+npm run bpb -- compare --before before.json --after after.json --out diff.md
 ```
 
 ## Key exports
@@ -28,10 +20,6 @@ npm run build
 | `createBenchmark`     | Factory with lifecycle + reports + compare |
 | `compare` / reporters | Pure Node-safe helpers                     |
 | `SCHEMA_VERSION`      | `1.4.0`                                    |
-| `PHASE`               | `10`                                       |
+| `PHASE`               | `11`                                       |
 
-## Coming next
-
-- Phase 11: CLI / Playwright / GitHub Action
-
-See `docs/guides/extension.md` and `docs/guides/bookmarklet.md`.
+See `docs/guides/ci-authenticated.md` for Playwright `storageState` auth.

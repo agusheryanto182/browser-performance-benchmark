@@ -20,6 +20,8 @@ jobs:
 
       - name: Install
         run: npm install
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
       - name: Format check
         run: npm run format:check
@@ -32,3 +34,6 @@ jobs:
 
       - name: Test with coverage
         run: npm run test:coverage
+
+      - name: Build adapters
+        run: npm run build

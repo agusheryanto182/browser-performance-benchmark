@@ -14,10 +14,10 @@ export const PACKAGE_NAME = 'browser-performance-benchmark'
 /**
  * Implementation phase marker.
  */
-export const PHASE = 10
+export const PHASE = 11
 
 /**
  * Short description of what this phase includes.
  */
 export const PHASE_STATUS =
-  'Phase 10: MV3 browser extension (activeTab + scripting, MAIN-world core injection).'
+  'Phase 11: CLI + Playwright helper + GitHub Action (compare artifacts; storageState auth).'

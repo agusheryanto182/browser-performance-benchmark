@@ -9,30 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Phase 10 MV3 browser extension (`adapters/extension`) with popup Start/Stop/download.
-- Minimal permissions: `activeTab` + `scripting`; MAIN-world core injection; no secrets stored.
-- `npm run build:extension` / combined `npm run build` (bookmarklet + extension).
-- Extension usage guide and unit tests for bridge/commands.
+- Phase 11 CLI (`bpb run` / `bpb compare`), Playwright helper, and composite GitHub Action.
+- Page-runner IIFE for headless in-page collection (`npm run build`).
+- Authenticated CI guide using Playwright `storageState`.
+- CI workflow builds adapters after tests.
 
 ### Added (earlier unreleased)
 
-- Phase 9 bookmarklet adapter: floating panel + page singleton wrapping core.
-- `npm run build` / `build:bookmarklet` via esbuild → single-file IIFE.
-- Authenticated demo page (`demo/authenticated-demo.html`).
-- Bookmarklet usage + CSP limitations guide.
-- Phase 8 comparison engine: `compare(before, after, options?)` with stable metric keys and thresholds.
-- `formatComparisonMarkdown` comparison reports; facade `compare` / `generateComparisonMarkdown`.
-- Errors: `InvalidResultError`, `SchemaMismatchError`.
-- `COMPARISON_SCHEMA_VERSION` (`1.0.0`).
-- Golden-file + regression tests for compare.
-- Example `phase8-compare.mjs`.
-- Phase 7 report generators and download helpers.
-- Phases 2–6 core engine, analyzers, SPA navigation, cache/compression.
+- Phase 10 MV3 browser extension with minimal permissions.
+- Phase 9 bookmarklet adapter and authenticated demo page.
+- Phase 8 comparison engine and Markdown comparison reports.
+- Phases 2–7 core engine, analyzers, SPA navigation, cache/compression, reporters.
 
 ### Notes
 
-- CLI / Playwright / GitHub Action are not included yet (Phase 11).
-- Extension targets Chrome/Edge first; Firefox packaging deferred.
+- Roadmap Phases 0–11 for the v1 toolkit are implemented.
+- Treat `storageState` / auth JSON as secrets; never commit credentials.
 ## [0.1.0] - 2026-07-23
 
 ### Added

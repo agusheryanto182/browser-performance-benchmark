@@ -4,51 +4,37 @@
 
 - Node.js 20+
 - npm 10+
-- Chrome or Edge for the extension
+- Chrome/Edge for extension; Playwright Chromium for CLI `run`
 
 ## Automated gate
 
 ```bash
-npm install
+PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install
 npm run check
 npm run typecheck:jsdoc
 npm run build
 ```
 
-## Node examples
+## CLI compare smoke (no browser)
 
 ```bash
-node packages/core/examples/phase1-metadata.mjs
-node packages/core/examples/phase8-compare.mjs
+# Produce two fixtures then:
+npm run bpb -- compare --before before.json --after after.json --out /tmp/diff.md --fail-on-regression false
 ```
 
-## Extension smoke (Phase 10)
-
-```bash
-npm run build
-# Load unpacked: adapters/extension/dist
-npx --yes serve -l 4173 .
-# open http://localhost:4173/demo/authenticated-demo.html
-```
-
-| Check            | Expected                       |
-| ---------------- | ------------------------------ |
-| Permissions      | `activeTab` + `scripting` only |
-| Popup Start/Stop | Status updates; downloads work |
-| `chrome://` tab  | Clear unsupported-page message |
-
-Details: [extension.md](./extension.md).
-
-## Bookmarklet smoke (Phase 9)
+## CLI run smoke (needs Chromium)
 
 ```bash
 npm run build
+npx playwright install chromium
 npx --yes serve -l 4173 .
-# open demo page — floating panel from bookmarklet script tag
+npm run bpb -- run --url http://127.0.0.1:4173/demo/authenticated-demo.html --out /tmp/demo.json --wait-until domcontentloaded --settle-ms 300
 ```
 
-Details: [bookmarklet.md](./bookmarklet.md).
+## Extension / bookmarklet
 
-## Out of scope (later)
+See [extension.md](./extension.md) and [bookmarklet.md](./bookmarklet.md).
 
-- CLI / Playwright / GitHub Action (Phase 11)
+## Authenticated CI
+
+See [ci-authenticated.md](./ci-authenticated.md).

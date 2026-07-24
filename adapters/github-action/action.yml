@@ -1,0 +1,83 @@
+name: Browser Performance Compare
+description: Compare two BenchmarkResult JSON files and optionally fail on regressions.
+author: browser-performance-benchmark
+
+inputs:
+  before:
+    description: Path to before BenchmarkResult JSON
+    required: true
+  after:
+    description: Path to after BenchmarkResult JSON
+    required: true
+  out-md:
+    description: Path to write comparison Markdown
+    required: false
+    default: performance-diff.md
+  out-json:
+    description: Path to write ComparisonResult JSON
+    required: false
+    default: performance-diff.json
+  fail-on-regression:
+    description: Fail the step when regressions are detected
+    required: false
+    default: 'true'
+  percent-threshold:
+    description: Percent threshold for regressions
+    required: false
+    default: '5'
+  absolute-threshold:
+    description: Absolute threshold for regressions
+    required: false
+    default: '0'
+
+outputs:
+  has-regressions:
+    description: Whether regressions were found
+    value: ${{ steps.compare.outputs.has-regressions }}
+  regression-count:
+    description: Number of metric regressions
+    value: ${{ steps.compare.outputs.regression-count }}
+
+runs:
+  using: composite
+  steps:
+    - name: Compare benchmark results
+      id: compare
+      shell: bash
+      working-directory: ${{ github.action_path }}/../..
+      env:
+        BEFORE: ${{ inputs.before }}
+        AFTER: ${{ inputs.after }}
+        OUT_MD: ${{ inputs.out-md }}
+        OUT_JSON: ${{ inputs.out-json }}
+        FAIL: ${{ inputs.fail-on-regression }}
+        PCT: ${{ inputs.percent-threshold }}
+        ABS: ${{ inputs.absolute-threshold }}
+      run: |
+        set -euo pipefail
+        node adapters/cli/bin/bpb.mjs compare \
+          --before "$BEFORE" \
+          --after "$AFTER" \
+          --out "$OUT_MD" \
+          --out-json "$OUT_JSON" \
+          --percent-threshold "$PCT" \
+          --absolute-threshold "$ABS" \
+          --fail-on-regression "$FAIL" \
+          | tee /tmp/bpb-compare-stdout.txt
+
+        # Parse summary line written by CLI
+        if grep -q 'hasRegressions=true' /tmp/bpb-compare-stdout.txt; then
+          echo "has-regressions=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "has-regressions=false" >> "$GITHUB_OUTPUT"
+        fi
+        count=$(sed -n 's/.*Regressions=\([0-9]*\).*/\1/p' /tmp/bpb-compare-stdout.txt | head -n1)
+        echo "regression-count=${count:-0}" >> "$GITHUB_OUTPUT"
+
+        if [[ -f "$OUT_MD" ]]; then
+          {
+            echo "## Performance comparison"
+            echo
+            cat "$OUT_MD"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi

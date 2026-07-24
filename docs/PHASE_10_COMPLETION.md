@@ -1,6 +1,6 @@
 # Phase 10 Completion Record
 
-**Status:** Verification Gate PASSED — awaiting maintainer approval before Phase 11  
+**Status:** Verification Gate PASSED — approved; Phase 11 started
 **Date:** 2026-07-24  
 **Last verified:** 2026-07-24
 

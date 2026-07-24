@@ -4,22 +4,22 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 10 — Browser Extension (MV3)**
+**Phase 11 — CLI / Playwright / GitHub Action**
 
 Implemented:
 
-- Phases 2–9 core + bookmarklet
-- `adapters/extension` Chrome/Edge MV3 popup (`activeTab` + `scripting`)
-- MAIN-world page IIFE injection (no secrets stored)
-- `npm run build` produces bookmarklet + extension packages
+- Phases 2–10 core + bookmarklet + MV3 extension
+- Playwright helper + page-runner IIFE
+- CLI `bpb run` / `bpb compare`
+- Composite GitHub Action for artifact compare
+- Authenticated `storageState` guide
 
-Not yet: CLI / Playwright / GitHub Action.
+Roadmap phases 0–11 are implemented for the v1 toolkit.
 
 ## Dependency direction
 
 ```text
-adapters/bookmarklet → packages/core
-adapters/extension   → packages/core
+adapters/* → packages/core
 adapters → api → engine → collectors
                 ↘ analyzers / navigation
 api → reporters / compare

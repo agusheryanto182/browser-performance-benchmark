@@ -6,9 +6,9 @@ Verification Gate: see section in `SKILL.md`
 
 ## Current repo state
 
-- Phases 0–9 approved/complete; Phase 10 MV3 extension implemented (awaiting Verification Gate + approval)
-- Core exports lifecycle, analyzers, reporters, `compare`, schema `1.4.0` / comparison `1.0.0`
-- `npm run build` → bookmarklet IIFE + extension package (esbuild)
+- Phases 0–11 implemented for the v1 toolkit (Phase 11 awaiting Verification Gate + approval)
+- Core + bookmarklet + MV3 extension + CLI/Playwright/Action adapters
+- `npm run build` → bookmarklet, extension, page-runner IIFEs
 - Quality via root scripts; CI: format, lint, typecheck, coverage, build
 
 ## Phases
