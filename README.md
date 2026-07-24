@@ -18,10 +18,10 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 7     | Report Generator                  | Approved                         |
 | 8     | Comparison Engine                 | Approved                         |
 | 9     | Bookmarklet                       | Approved                         |
-| 10    | Browser Extension (MV3)           | **Complete — awaiting approval** |
-| 11    | CLI / Playwright / Action         | Not started                      |
+| 10    | Browser Extension (MV3)           | Approved                         |
+| 11    | CLI / Playwright / Action         | **Complete — awaiting approval** |
 
-Phase 10 ships a Chrome/Edge MV3 extension (`npm run build` → `adapters/extension/dist`).
+Phase 11 adds `bpb` CLI, Playwright helper, and a GitHub Action for JSON compare.
 
 ## Requirements
 
@@ -37,17 +37,18 @@ npm run check
 
 Useful scripts:
 
-| Script                    | Purpose                              |
-| ------------------------- | ------------------------------------ |
-| `npm test`                | Run unit tests once                  |
-| `npm run test:watch`      | Watch mode                           |
-| `npm run test:coverage`   | Tests + coverage (90% gates)         |
-| `npm run lint`            | ESLint                               |
-| `npm run format`          | Prettier write                       |
-| `npm run format:check`    | Prettier check                       |
-| `npm run typecheck:jsdoc` | JSDoc type check via `tsc`           |
-| `npm run build`           | Bundle bookmarklet IIFE (esbuild)    |
-| `npm run check`           | format + lint + typecheck + coverage |
+| Script                    | Purpose                                      |
+| ------------------------- | -------------------------------------------- |
+| `npm test`                | Run unit tests once                          |
+| `npm run test:watch`      | Watch mode                                   |
+| `npm run test:coverage`   | Tests + coverage (90% gates)                 |
+| `npm run lint`            | ESLint                                       |
+| `npm run format`          | Prettier write                               |
+| `npm run format:check`    | Prettier check                               |
+| `npm run typecheck:jsdoc` | JSDoc type check via `tsc`                   |
+| `npm run build`           | Bundle bookmarklet + extension + page-runner |
+| `npm run bpb`             | CLI (`run` / `compare`)                      |
+| `npm run check`           | format + lint + typecheck + coverage         |
 
 ## Usage (browser)
 
@@ -100,6 +101,7 @@ scripts/           Repo automation
 - [Manual testing guide](docs/guides/manual-testing.md)
 - [Bookmarklet guide](docs/guides/bookmarklet.md)
 - [Extension guide](docs/guides/extension.md)
+- [CI / authenticated Playwright](docs/guides/ci-authenticated.md)
 - [Decisions](docs/decisions/)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
