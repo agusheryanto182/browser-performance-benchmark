@@ -4,13 +4,14 @@
 
 - Node.js 20+
 - npm 10+
-- Modern browser for SPA checks
+- Modern browser for download helpers
 
 ## Automated gate
 
 ```bash
 npm install
 npm run check
+npm run typecheck:jsdoc
 ```
 
 ## Node examples
@@ -22,29 +23,33 @@ node packages/core/examples/phase3-bundles.mjs
 node packages/core/examples/phase4-network.mjs
 node packages/core/examples/phase5-spa-navigation.mjs
 node packages/core/examples/phase6-cache-compression.mjs
+node packages/core/examples/phase7-reports.mjs
 ```
 
-## Browser smoke (cache / compression — Phase 6)
+## Browser smoke (reports — Phase 7)
 
 ```js
-import { createBenchmark, formatCacheMarkdownSnippet } from 'browser-performance-benchmark'
+import { createBenchmark, generateMarkdown } from 'browser-performance-benchmark'
 
 const bench = createBenchmark()
 bench.start()
-// load same-origin assets (cached + network) then:
+// interact / let the page load, then:
 const result = bench.stop()
-console.log(result.cache, result.compression)
-console.log(formatCacheMarkdownSnippet(result.cache))
+console.log(generateMarkdown(result, { title: 'Local smoke' }))
+bench.downloadMarkdown('benchmark-report.md', result)
+bench.downloadHTML('benchmark-report.html', result)
 ```
 
 ### Expected
 
-| Check           | Expected                                      |
-| --------------- | --------------------------------------------- |
-| `schemaVersion` | `'1.4.0'`                                     |
-| `result.cache`  | Counts for memory/disk/network/unknown        |
-| Cross-origin    | Often `unknown` (no Timing-Allow-Origin)      |
-| Compression     | Prefer `contentEncoding`; else size heuristic |
+| Check           | Expected                                       |
+| --------------- | ---------------------------------------------- |
+| `PHASE`         | `7`                                            |
+| `schemaVersion` | `'1.4.0'`                                      |
+| Markdown        | Starts with `#` title; includes Meta / Bundles |
+| Notion          | Includes paste callout                         |
+| HTML            | Starts with `<!DOCTYPE html>`                  |
+| Downloads       | Trigger `.md` / `.html` file saves in browser  |
 
 ### Actual
 
@@ -52,5 +57,5 @@ Record browser/OS outcomes when validating a release.
 
 ## Out of scope (later phases)
 
-- Full Markdown / Notion / compare reporters
+- Compare engine (Phase 8)
 - Bookmarklet / extension packaging

@@ -1,6 +1,8 @@
 import { BenchmarkEngine } from '../engine/BenchmarkEngine.js'
 import { NotStartedError, UnsupportedEnvironmentError } from '../errors/index.js'
 import { downloadJsonFile } from '../browserIo/downloadJson.js'
+import { downloadTextFile } from '../browserIo/downloadText.js'
+import { generateHTML, generateMarkdown, generateNotion } from '../reporters/index.js'
 
 /**
  * Public facade wrapping BenchmarkEngine.
@@ -76,6 +78,22 @@ export class PerformanceBenchmark {
   }
 
   /**
+   * Resolve a result argument or fall back to the last stop() snapshot.
+   *
+   * @param {import('../schema/types.js').BenchmarkResult} [result]
+   * @returns {import('../schema/types.js').BenchmarkResult}
+   */
+  _requireResult(result) {
+    const target = result ?? this._engine.getLastResult()
+    if (!target) {
+      throw new NotStartedError(
+        'No benchmark result available. Pass a result or call stop() first.',
+      )
+    }
+    return target
+  }
+
+  /**
    * Serialize a result (or the last result) to JSON.
    *
    * @param {import('../schema/types.js').BenchmarkResult} [result]
@@ -83,12 +101,7 @@ export class PerformanceBenchmark {
    * @returns {string}
    */
   toJSON(result, pretty = true) {
-    const target = result ?? this._engine.getLastResult()
-    if (!target) {
-      throw new NotStartedError(
-        'No benchmark result available. Pass a result or call stop() first.',
-      )
-    }
+    const target = this._requireResult(result)
     return pretty ? JSON.stringify(target, null, 2) : JSON.stringify(target)
   }
 
@@ -102,6 +115,78 @@ export class PerformanceBenchmark {
   downloadJSON(filename = 'benchmark-result.json', result) {
     const json = this.toJSON(result, true)
     downloadJsonFile(filename, json)
+  }
+
+  /**
+   * Generate a Markdown report from a result (or the last result).
+   *
+   * @param {import('../schema/types.js').BenchmarkResult} [result]
+   * @param {import('../reporters/reportOptions.js').ReportOptions} [options]
+   * @returns {string}
+   */
+  generateMarkdown(result, options = {}) {
+    return generateMarkdown(this._requireResult(result), options)
+  }
+
+  /**
+   * Generate a Notion-paste-friendly Markdown report.
+   *
+   * @param {import('../schema/types.js').BenchmarkResult} [result]
+   * @param {import('../reporters/reportOptions.js').ReportOptions} [options]
+   * @returns {string}
+   */
+  generateNotion(result, options = {}) {
+    return generateNotion(this._requireResult(result), options)
+  }
+
+  /**
+   * Generate a standalone HTML report.
+   *
+   * @param {import('../schema/types.js').BenchmarkResult} [result]
+   * @param {import('../reporters/reportOptions.js').ReportOptions} [options]
+   * @returns {string}
+   */
+  generateHTML(result, options = {}) {
+    return generateHTML(this._requireResult(result), options)
+  }
+
+  /**
+   * Download a Markdown report file (browser only).
+   *
+   * @param {string} [filename='benchmark-report.md']
+   * @param {import('../schema/types.js').BenchmarkResult} [result]
+   * @param {import('../reporters/reportOptions.js').ReportOptions} [options]
+   * @returns {void}
+   */
+  downloadMarkdown(filename = 'benchmark-report.md', result, options = {}) {
+    const text = this.generateMarkdown(result, options)
+    downloadTextFile(filename, text, 'text/markdown;charset=utf-8')
+  }
+
+  /**
+   * Download a Notion Markdown report file (browser only).
+   *
+   * @param {string} [filename='benchmark-report.notion.md']
+   * @param {import('../schema/types.js').BenchmarkResult} [result]
+   * @param {import('../reporters/reportOptions.js').ReportOptions} [options]
+   * @returns {void}
+   */
+  downloadNotion(filename = 'benchmark-report.notion.md', result, options = {}) {
+    const text = this.generateNotion(result, options)
+    downloadTextFile(filename, text, 'text/markdown;charset=utf-8')
+  }
+
+  /**
+   * Download an HTML report file (browser only).
+   *
+   * @param {string} [filename='benchmark-report.html']
+   * @param {import('../schema/types.js').BenchmarkResult} [result]
+   * @param {import('../reporters/reportOptions.js').ReportOptions} [options]
+   * @returns {void}
+   */
+  downloadHTML(filename = 'benchmark-report.html', result, options = {}) {
+    const text = this.generateHTML(result, options)
+    downloadTextFile(filename, text, 'text/html;charset=utf-8')
   }
 }
 

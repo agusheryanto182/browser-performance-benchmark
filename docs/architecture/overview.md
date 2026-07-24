@@ -4,16 +4,16 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 6 — Cache & Compression**
+**Phase 7 — Report Generator**
 
 Implemented:
 
-- Phases 2–5 engine, collectors, analyzers, SPA navigation
-- `analyzeCache` / `analyzeCompression` (pure, Resource Timing heuristics)
-- `BenchmarkResult.cache` + `BenchmarkResult.compression` (schema `1.4.0`)
-- Same summaries embedded on SPA `navigations[]` segments
+- Phases 2–6 engine, collectors, analyzers, SPA navigation, cache/compression
+- Pure reporters: `generateMarkdown`, `generateNotion`, `generateHTML`, `generateJSON`
+- Browser download helpers for Markdown / Notion / HTML / JSON
+- Schema remains `1.4.0` (reports consume results; no shape change)
 
-Not yet: full reporters, compare, adapters.
+Not yet: compare engine, adapters.
 
 ## Dependency direction
 
@@ -21,6 +21,8 @@ Not yet: full reporters, compare, adapters.
 adapters → api → engine → collectors
                 ↘ analyzers
                 ↘ navigation (SPA segments)
+api → reporters
+reporters → (pure utils + optional browserIo for downloads)
 ```
 
 ## Result schema

@@ -14,10 +14,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 3     | Bundle Analyzer                   | Approved                         |
 | 4     | Network Analyzer                  | Approved                         |
 | 5     | SPA Navigation Benchmark          | Approved                         |
-| 6     | Cache & Compression               | **Complete — awaiting approval** |
-| 7+    | Reports, compare, adapters        | Not started                      |
+| 6     | Cache & Compression               | Approved                         |
+| 7     | Report Generator                  | **Complete — awaiting approval** |
+| 8+    | Compare, adapters                 | Not started                      |
 
-Phase 6 adds best-effort `result.cache` and `result.compression` summaries from Resource Timing.
+Phase 7 adds Markdown, Notion-flavored Markdown, and optional HTML report exporters.
 
 ## Requirements
 
@@ -47,13 +48,14 @@ Useful scripts:
 ## Usage (browser)
 
 ```js
-import { createBenchmark } from 'browser-performance-benchmark'
+import { createBenchmark, generateMarkdown } from 'browser-performance-benchmark'
 
 const bench = createBenchmark()
 bench.start()
 // ... interact with the page ...
 const result = bench.stop()
-console.log(result.meta, result.bundles, result.network)
+console.log(generateMarkdown(result))
+bench.downloadMarkdown('benchmark-report.md', result)
 bench.downloadJSON('benchmark-result.json', result)
 ```
 
@@ -65,6 +67,8 @@ node packages/core/examples/phase2-start-stop.mjs
 node packages/core/examples/phase3-bundles.mjs
 node packages/core/examples/phase4-network.mjs
 node packages/core/examples/phase5-spa-navigation.mjs
+node packages/core/examples/phase6-cache-compression.mjs
+node packages/core/examples/phase7-reports.mjs
 ```
 
 ## Workspace layout

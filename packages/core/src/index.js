@@ -1,7 +1,7 @@
 /**
  * Public entry point for the browser-performance-benchmark core package.
  *
- * Phase 6 adds best-effort cache and compression analysis.
+ * Phase 7 adds Markdown / Notion / HTML report generators and download helpers.
  *
  * @module browser-performance-benchmark
  */
@@ -32,3 +32,11 @@ export {
   formatCompressionMarkdownSnippet,
 } from './analyzers/index.js'
 export { attributeResourcesInWindow, buildNavigationSegment } from './navigation/index.js'
+export {
+  generateJSON,
+  generateMarkdown,
+  generateNotion,
+  generateHTML,
+  escapeHtml,
+  normalizeReportOptions,
+} from './reporters/index.js'

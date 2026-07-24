@@ -9,14 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Phase 7 report generators: `generateMarkdown`, `generateNotion`, `generateHTML`, `generateJSON`.
+- Instance helpers: `downloadMarkdown`, `downloadNotion`, `downloadHTML`.
+- Shared `downloadTextFile` browser I/O helper.
+- Golden-file snapshots for Markdown / Notion / HTML stability.
+- Example `phase7-reports.mjs`.
+
+### Added (earlier unreleased)
+
 - Phase 6 cache & compression analyzers (`result.cache`, `result.compression`).
 - Helpers: `analyzeCache`, `classifyCacheDisposition`, `analyzeCompression`, `classifyCompression`, markdown snippets.
 - Optional resource fields: `deliveryType`, `contentEncoding`.
 - Schema bumped to `1.4.0` (additive).
 - Example `phase6-cache-compression.mjs`.
-
-### Added (earlier unreleased)
-
 - Phase 5 SPA navigation: `startNavigation()` / `stopNavigation()`, resource window attribution, `result.navigations`.
 - Errors: `NavigationAlreadyStartedError`, `NavigationNotStartedError`.
 - Helpers: `attributeResourcesInWindow`, `buildNavigationSegment`.
@@ -29,8 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Notes
 
-- Full Markdown / Notion / compare reporters are not included yet (Phases 7–8).
-- Cache/compression classifications are best-effort; see public API docs for heuristics.
+- Compare engine is not included yet (Phase 8).
+- Cache/compression classifications remain best-effort; see public API docs for heuristics.
 ## [0.1.0] - 2026-07-23
 
 ### Added
