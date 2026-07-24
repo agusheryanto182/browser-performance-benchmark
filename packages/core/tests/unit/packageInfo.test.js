@@ -17,12 +17,12 @@ import {
   sampleResourceEntry,
 } from '../helpers/performanceMock.js'
 
-describe('core public exports (Phase 8)', () => {
+describe('core public exports (Phase 9)', () => {
   it('exposes package metadata and schema version', () => {
     expect(VERSION).toBe('0.1.0')
     expect(PACKAGE_NAME).toBe('browser-performance-benchmark')
-    expect(PHASE).toBe(8)
-    expect(PHASE_STATUS).toMatch(/Phase 8/i)
+    expect(PHASE).toBe(9)
+    expect(PHASE_STATUS).toMatch(/Phase 9/i)
     expect(SCHEMA_VERSION).toBe('1.4.0')
   })
 

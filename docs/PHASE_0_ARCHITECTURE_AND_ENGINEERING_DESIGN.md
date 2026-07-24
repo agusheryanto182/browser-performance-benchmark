@@ -6,7 +6,7 @@
 **Date:** 2026-07-23  
 **License:** MIT  
 **Language:** Vanilla JavaScript (ES Modules)  
-**Implementation status:** Phase 0 approved. Phases 1–7 complete. Phase 8 comparison engine implemented — awaiting approval before Phase 9.
+**Implementation status:** Phase 0 approved. Phases 1–8 complete. Phase 9 bookmarklet implemented — awaiting approval before Phase 10.
 
 ---
 

@@ -16,9 +16,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck:jsdoc": "tsc -p jsconfig.json --noEmit",
+    "build": "node scripts/build-bookmarklet.mjs",
+    "build:bookmarklet": "node scripts/build-bookmarklet.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck:jsdoc && npm run test:coverage",
     "check:fix": "npm run format:check && npm run lint:fix && npm run typecheck:jsdoc",
-    "check:all": "npm run format:check && npm run lint:fix && npm run typecheck:jsdoc && npm run test:coverage"
+    "check:all": "npm run format:check && npm run lint:fix && npm run typecheck:jsdoc && npm run test:coverage && npm run build"
   },
   "engines": {
     "node": ">=20"
@@ -26,6 +28,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^4.1.10",
+    "esbuild": "^0.27.7",
     "eslint": "^10.7.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jsdoc": "^63.2.0",

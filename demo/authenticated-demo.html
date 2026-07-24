@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Authenticated demo — Browser Performance Benchmark</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.5 Georgia,
+          'Times New Roman',
+          serif;
+        color: #1a1a1a;
+        background: #f7f5f0;
+      }
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 6rem;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+      .session {
+        padding: 0.75rem 1rem;
+        background: #ebe6dc;
+        border: 1px solid #c8c2b4;
+        margin: 1rem 0;
+      }
+      button {
+        font: inherit;
+        padding: 0.4rem 0.75rem;
+        cursor: pointer;
+      }
+      code {
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Authenticated app demo</h1>
+      <p>
+        This page simulates an in-session authenticated app (cookie + localStorage). The bookmarklet
+        runs <strong>in-page</strong>, so it inherits the same session — no credentials are
+        captured.
+      </p>
+
+      <div class="session" id="session-box">Checking session…</div>
+
+      <p>
+        <button type="button" id="login">Simulate login</button>
+        <button type="button" id="logout">Clear session</button>
+        <button type="button" id="load-asset">Fetch same-origin asset</button>
+      </p>
+
+      <p>
+        After building (<code>npm run build</code>), load the bookmarklet IIFE below. The floating
+        panel should appear — Start, interact, Stop, then download JSON/Markdown.
+      </p>
+
+      <p>
+        CSP note: this demo has no Content-Security-Policy header. Strict CSP sites may block
+        bookmarklets — see <code>docs/guides/bookmarklet.md</code>.
+      </p>
+    </main>
+
+    <script>
+      // Fake authenticated session for manual verification.
+      const SESSION_KEY = 'bpb-demo-session'
+
+      function renderSession() {
+        const box = document.getElementById('session-box')
+        const raw = localStorage.getItem(SESSION_KEY)
+        if (!raw) {
+          box.textContent = 'Not signed in (localStorage empty).'
+          return
+        }
+        const data = JSON.parse(raw)
+        box.textContent = `Signed in as ${data.user} · cookie demo_session=${document.cookie || '(set on login)'}`
+      }
+
+      document.getElementById('login').addEventListener('click', () => {
+        localStorage.setItem(
+          SESSION_KEY,
+          JSON.stringify({ user: 'demo@example.test', at: new Date().toISOString() }),
+        )
+        document.cookie = 'demo_session=1; path=/'
+        renderSession()
+      })
+
+      document.getElementById('logout').addEventListener('click', () => {
+        localStorage.removeItem(SESSION_KEY)
+        document.cookie = 'demo_session=; Max-Age=0; path=/'
+        renderSession()
+      })
+
+      document.getElementById('load-asset').addEventListener('click', async () => {
+        // Trigger a same-origin request so Resource Timing has something to collect.
+        await fetch(window.location.href, { cache: 'no-store' })
+        alert('Fetched current document (check Resource Timing after Stop).')
+      })
+
+      renderSession()
+    </script>
+
+    <!-- Built IIFE — run `npm run build` first -->
+    <script src="../adapters/bookmarklet/dist/bpb-bookmarklet.iife.js"></script>
+  </body>
+</html>

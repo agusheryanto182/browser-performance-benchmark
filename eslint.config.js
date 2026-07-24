@@ -9,7 +9,17 @@ import globals from 'globals'
  */
 export default [
   {
-    ignores: ['**/node_modules/**', '**/coverage/**', '**/dist/**', '**/.vite/**', 'adapters/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/coverage/**',
+      '**/dist/**',
+      '**/.vite/**',
+      // Future adapters not yet linted until implemented (extension/cli/…).
+      'adapters/extension/**',
+      'adapters/playwright/**',
+      'adapters/cli/**',
+      'adapters/github-action/**',
+    ],
   },
   js.configs.recommended,
   jsdoc.configs['flat/recommended'],

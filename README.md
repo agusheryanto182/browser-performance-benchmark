@@ -16,10 +16,11 @@ Built with vanilla JavaScript (ES Modules) and browser-native Performance APIs.
 | 5     | SPA Navigation Benchmark          | Approved                         |
 | 6     | Cache & Compression               | Approved                         |
 | 7     | Report Generator                  | Approved                         |
-| 8     | Comparison Engine                 | **Complete — awaiting approval** |
-| 9+    | Adapters (bookmarklet → CI)       | Not started                      |
+| 8     | Comparison Engine                 | Approved                         |
+| 9     | Bookmarklet                       | **Complete — awaiting approval** |
+| 10+   | Extension, CLI / CI               | Not started                      |
 
-Phase 8 adds `compare(before, after)` with thresholds and comparison Markdown reports.
+Phase 9 ships a single-file bookmarklet IIFE (`npm run build`) for in-page authenticated capture.
 
 ## Requirements
 
@@ -44,6 +45,7 @@ Useful scripts:
 | `npm run format`          | Prettier write                       |
 | `npm run format:check`    | Prettier check                       |
 | `npm run typecheck:jsdoc` | JSDoc type check via `tsc`           |
+| `npm run build`           | Bundle bookmarklet IIFE (esbuild)    |
 | `npm run check`           | format + lint + typecheck + coverage |
 
 ## Usage (browser)
@@ -95,6 +97,7 @@ scripts/           Repo automation
 - [Architecture overview](docs/architecture/overview.md)
 - [Public API](docs/api/public-api.md)
 - [Manual testing guide](docs/guides/manual-testing.md)
+- [Bookmarklet guide](docs/guides/bookmarklet.md)
 - [Decisions](docs/decisions/)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

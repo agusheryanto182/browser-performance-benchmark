@@ -9,15 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Phase 9 bookmarklet adapter: floating panel + page singleton wrapping core.
+- `npm run build` / `build:bookmarklet` via esbuild → single-file IIFE.
+- Authenticated demo page (`demo/authenticated-demo.html`).
+- Bookmarklet usage + CSP limitations guide.
+
+### Added (earlier unreleased)
+
 - Phase 8 comparison engine: `compare(before, after, options?)` with stable metric keys and thresholds.
 - `formatComparisonMarkdown` comparison reports; facade `compare` / `generateComparisonMarkdown`.
 - Errors: `InvalidResultError`, `SchemaMismatchError`.
 - `COMPARISON_SCHEMA_VERSION` (`1.0.0`).
 - Golden-file + regression tests for compare.
 - Example `phase8-compare.mjs`.
-
-### Added (earlier unreleased)
-
 - Phase 7 report generators: `generateMarkdown`, `generateNotion`, `generateHTML`, `generateJSON`.
 - Instance helpers: `downloadMarkdown`, `downloadNotion`, `downloadHTML`.
 - Shared `downloadTextFile` browser I/O helper.
@@ -40,8 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Notes
 
-- Adapters (bookmarklet / extension / CLI) are not included yet (Phases 9–11).
-- Cache/compression classifications remain best-effort; see public API docs for heuristics.
+- Extension / CLI adapters are not included yet (Phases 10–11).
+- Strict CSP may block bookmarklets; see `docs/guides/bookmarklet.md`.
 ## [0.1.0] - 2026-07-23
 
 ### Added

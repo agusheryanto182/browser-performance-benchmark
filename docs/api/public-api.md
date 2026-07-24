@@ -1,53 +1,47 @@
 # Public API
 
-Phase 8 adds before/after comparison on top of Phases 2–7.
+Phase 9 adds a bookmarklet adapter. Core APIs from Phases 2–8 remain unchanged.
 
 ## Package metadata
 
 | Export                      | Type     | Description               |
 | --------------------------- | -------- | ------------------------- |
-| `PHASE`                     | `number` | `8`                       |
+| `PHASE`                     | `number` | `9`                       |
 | `SCHEMA_VERSION`            | `string` | `1.4.0` (BenchmarkResult) |
 | `COMPARISON_SCHEMA_VERSION` | `string` | `1.0.0`                   |
 
-## Comparison (Phase 8)
+## Bookmarklet (Phase 9)
 
-Pure / Node-safe:
+Built artifact (not an npm named export):
+
+| Path                                                | Description                     |
+| --------------------------------------------------- | ------------------------------- |
+| `adapters/bookmarklet/dist/bpb-bookmarklet.iife.js` | Minified IIFE (`npm run build`) |
+| `window.__BPB_BOOKMARKLET__`                        | Runtime controller after load   |
+
+See [bookmarklet guide](../guides/bookmarklet.md).
+
+## Comparison (Phase 8)
 
 | Export                                           | Description                          |
 | ------------------------------------------------ | ------------------------------------ |
 | `compare(before, after, options?)`               | Diff two `BenchmarkResult` documents |
 | `formatComparisonMarkdown(comparison, options?)` | Markdown report for a comparison     |
-| `normalizeCompareOptions(options?)`              | Normalize thresholds                 |
-| `COMPARE_METRICS`                                | Stable metric key catalog            |
-
-Instance methods: `bench.compare(...)`, `bench.generateComparisonMarkdown(...)`.
 
 ### CompareOptions
 
-| Option              | Default   | Description                                       |
-| ------------------- | --------- | ------------------------------------------------- |
-| `absoluteThreshold` | `0`       | Min absolute increase to count as regression      |
-| `percentThreshold`  | `5`       | Min percent increase to count as regression       |
-| `comparedAt`        | now (ISO) | Override timestamp (tests / reproducible reports) |
-
-Regression rule (higher-is-worse metrics):  
-`delta > absoluteThreshold` **and** (`percent` is null **or** `percent >= percentThreshold`).
-
-### Stable metric keys
-
-Examples: `navigation.duration`, `paint.firstContentfulPaint`, `bundles.totals.transferSize`, `network.totals.duration`, `cache.counts.network`, `resources.count`.
-
-Resources are matched by exact URL (`name`); order is ignored. Output includes `added` / `removed` / `changed`.
+| Option              | Default   | Description                                  |
+| ------------------- | --------- | -------------------------------------------- |
+| `absoluteThreshold` | `0`       | Min absolute increase to count as regression |
+| `percentThreshold`  | `5`       | Min percent increase to count as regression  |
+| `comparedAt`        | now (ISO) | Override timestamp                           |
 
 ### Errors
 
-| Error                 | When                                             |
-| --------------------- | ------------------------------------------------ |
-| `InvalidResultError`  | Malformed input (`path` property set)            |
-| `SchemaMismatchError` | Schema **major** versions differ (or unparsable) |
-
-Minor/patch schema differences are allowed with a warning.
+| Error                 | When                                  |
+| --------------------- | ------------------------------------- |
+| `InvalidResultError`  | Malformed input (`path` property set) |
+| `SchemaMismatchError` | Schema **major** versions differ      |
 
 ## Report generators (Phase 7)
 
@@ -56,6 +50,7 @@ Minor/patch schema differences are allowed with a warning.
 | `generateMarkdown` / `generateNotion` / `generateHTML` | Human-readable exports |
 | `downloadMarkdown` / `downloadNotion` / `downloadHTML` | Browser Blob downloads |
 
-## Not in Phase 8
+## Not in Phase 9
 
-- Bookmarklet / extension / CLI adapters (Phases 9–11)
+- Browser extension (Phase 10)
+- CLI / Playwright / GitHub Action (Phase 11)

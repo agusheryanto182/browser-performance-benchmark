@@ -6,10 +6,10 @@ Verification Gate: see section in `SKILL.md`
 
 ## Current repo state
 
-- Phases 0–7 approved/complete; Phase 8 compare implemented (awaiting Verification Gate + approval)
+- Phases 0–8 approved/complete; Phase 9 bookmarklet implemented (awaiting Verification Gate + approval)
 - Core exports lifecycle, analyzers, reporters, `compare`, schema `1.4.0` / comparison `1.0.0`
-- Quality via root scripts; CI: format, lint, typecheck, coverage
-- No `npm run build` yet (plain ESM core)
+- Bookmarklet IIFE via `npm run build` (esbuild)
+- Quality via root scripts; CI: format, lint, typecheck, coverage, build
 
 ## Phases
 

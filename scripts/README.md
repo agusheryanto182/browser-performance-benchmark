@@ -1,6 +1,7 @@
 # scripts/
 
-Repository automation helpers live here.
+Repository automation helpers.
 
-Phase 1 reserves this directory. Add maintainer scripts in later phases as needed
-(for example bookmarklet bundling or release checks).
+| Script                  | Purpose                                           |
+| ----------------------- | ------------------------------------------------- |
+| `build-bookmarklet.mjs` | Bundle Phase 9 bookmarklet IIFE (`npm run build`) |

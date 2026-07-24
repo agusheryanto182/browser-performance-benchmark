@@ -1,13 +1,13 @@
 # Adapters
 
-Future distribution adapters live here. They wrap `packages/core` and must not contain collection logic of their own.
+Distribution adapters wrap `packages/core` and must not contain collection logic of their own.
 
-| Adapter          | Planned phase |
-| ---------------- | ------------- |
-| `bookmarklet/`   | 9             |
-| `extension/`     | 10            |
-| `playwright/`    | 11            |
-| `cli/`           | 11            |
-| `github-action/` | 11            |
+| Adapter          | Phase | Status                     |
+| ---------------- | ----- | -------------------------- |
+| `bookmarklet/`   | 9     | Implemented (IIFE + panel) |
+| `extension/`     | 10    | Planned                    |
+| `playwright/`    | 11    | Planned                    |
+| `cli/`           | 11    | Planned                    |
+| `github-action/` | 11    | Planned                    |
 
-Phase 1 only reserves these directories.
+See [bookmarklet/README.md](./bookmarklet/README.md) and [docs/guides/bookmarklet.md](../docs/guides/bookmarklet.md).

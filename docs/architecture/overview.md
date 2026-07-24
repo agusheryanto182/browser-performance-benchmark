@@ -4,27 +4,27 @@ Living summary. Detailed design: [PHASE_0_ARCHITECTURE_AND_ENGINEERING_DESIGN.md
 
 ## Current phase
 
-**Phase 8 — Comparison Engine**
+**Phase 9 — Bookmarklet**
 
 Implemented:
 
-- Phases 2–7 engine, collectors, analyzers, SPA navigation, cache/compression, reporters
-- Pure `compare(before, after, options?)` with stable metric keys and thresholds
-- `formatComparisonMarkdown` comparison reports
-- Typed errors: `InvalidResultError`, `SchemaMismatchError`
-- BenchmarkResult schema remains `1.4.0`; comparison schema `1.0.0`
+- Phases 2–8 core library (collect → analyze → report → compare)
+- `adapters/bookmarklet` floating panel + page singleton
+- `npm run build` → single-file minified IIFE (`esbuild`)
+- Authenticated demo page + CSP limitations guide
 
-Not yet: adapters (bookmarklet, extension, CLI / Action).
+Not yet: browser extension, CLI / Playwright / GitHub Action.
 
 ## Dependency direction
 
 ```text
+adapters/bookmarklet → packages/core (api)
 adapters → api → engine → collectors
-                ↘ analyzers
-                ↘ navigation (SPA segments)
-api → reporters
-api → compare
+                ↘ analyzers / navigation
+api → reporters / compare
 ```
+
+Core never imports adapters.
 
 ## Result schema
 

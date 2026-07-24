@@ -25,10 +25,10 @@ function clone(result) {
   return structuredClone(result)
 }
 
-describe('package metadata (Phase 8)', () => {
-  it('exposes Phase 8 markers', () => {
-    expect(PHASE).toBe(8)
-    expect(PHASE_STATUS).toMatch(/Phase 8/i)
+describe('package metadata (Phase 9 compare still current)', () => {
+  it('exposes Phase markers and comparison schema', () => {
+    expect(PHASE).toBe(9)
+    expect(PHASE_STATUS).toMatch(/Phase 9/i)
     expect(COMPARISON_SCHEMA_VERSION).toBe('1.0.0')
   })
 })

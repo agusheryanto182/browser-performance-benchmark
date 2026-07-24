@@ -4,7 +4,7 @@
 
 - Node.js 20+
 - npm 10+
-- Modern browser for download helpers
+- Modern browser for bookmarklet / downloads
 
 ## Automated gate
 
@@ -12,6 +12,7 @@
 npm install
 npm run check
 npm run typecheck:jsdoc
+npm run build
 ```
 
 ## Node examples
@@ -27,31 +28,34 @@ node packages/core/examples/phase7-reports.mjs
 node packages/core/examples/phase8-compare.mjs
 ```
 
-## Browser / CI smoke (compare — Phase 8)
+## Bookmarklet smoke (Phase 9)
+
+```bash
+npm run build
+npx --yes serve -l 4173 .
+# open http://localhost:4173/demo/authenticated-demo.html
+```
+
+| Check                | Expected                              |
+| -------------------- | ------------------------------------- |
+| Panel                | Floating controls bottom-right        |
+| Login                | Demo session in localStorage + cookie |
+| Start → fetch → Stop | Status shows resource count           |
+| JSON / Markdown      | Browser downloads fire                |
+
+Full CSP notes: [bookmarklet.md](./bookmarklet.md).
+
+## Compare smoke (Phase 8)
 
 ```js
 import { compare, formatComparisonMarkdown } from 'browser-performance-benchmark'
 
-// Load two saved JSON results (before/after deploy), then:
 const diff = compare(before, after, { percentThreshold: 5 })
 console.log(diff.summary)
 console.log(formatComparisonMarkdown(diff))
 ```
 
-### Expected
-
-| Check                 | Expected                               |
-| --------------------- | -------------------------------------- |
-| `PHASE`               | `8`                                    |
-| `diff.schemaVersion`  | `'1.0.0'`                              |
-| Major schema mismatch | throws `SchemaMismatchError`           |
-| Resource order        | ignored (matched by URL)               |
-| Markdown              | includes Summary / Metrics / Resources |
-
-### Actual
-
-Record outcomes when validating a release.
-
 ## Out of scope (later phases)
 
-- Bookmarklet / extension / CLI packaging
+- Browser extension packaging
+- CLI / Playwright / GitHub Action
