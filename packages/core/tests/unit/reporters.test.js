@@ -74,6 +74,24 @@ describe('generateJSON', () => {
   })
 })
 
+describe('markdown escaping of page-controlled strings', () => {
+  it('neutralizes pipes/newlines/backticks in title, warnings, and URLs', () => {
+    const result = createFixtureResult()
+    result.meta.title = 'X |\n\n## Injected Heading'
+    result.meta.warnings = ['bad | warn\n## also injected']
+    result.meta.url = 'https://x.test/a?`code`|pipe'
+    const md = generateMarkdown(result)
+
+    // No injected block-level heading survives, and the Title row stays intact.
+    expect(md).not.toMatch(/\n## Injected Heading/)
+    expect(md).not.toMatch(/\n## also injected/)
+    // Pipe inside the Title cell is escaped, not a raw column separator.
+    expect(md).toContain('X \\| ')
+    // Backtick inside the code-spanned URL is stripped so the span can't break out.
+    expect(md).not.toContain('`code`')
+  })
+})
+
 describe('report golden files', () => {
   const result = createFixtureResult()
 

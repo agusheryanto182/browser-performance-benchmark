@@ -5,6 +5,7 @@
 
 import { normalizeReportOptions } from './reportOptions.js'
 import { buildMarkdownBody, resolveReportTitle } from './sections.js'
+import { escapeMarkdownText } from './escapeMarkdown.js'
 
 /**
  * @param {import('../schema/types.js').BenchmarkResult} result
@@ -20,5 +21,5 @@ export function generateMarkdown(result, options = {}) {
   const title = resolveReportTitle(result, opts.title)
   const body = buildMarkdownBody(result, opts)
 
-  return [`# ${title}`, '', body].join('\n').trimEnd() + '\n'
+  return [`# ${escapeMarkdownText(title)}`, '', body].join('\n').trimEnd() + '\n'
 }

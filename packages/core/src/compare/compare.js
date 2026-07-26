@@ -13,6 +13,8 @@ import { assertCompatibleSchemas, assertValidResult } from './validate.js'
  * @property {number} regressionCount
  * @property {number} improvementCount
  * @property {number} unchangedCount
+ * @property {number} otherCount Non-comparable metrics (added/removed/unknown); the
+ *   four counts sum to `metrics.length`.
  * @property {boolean} hasRegressions
  *
  * @typedef {object} ComparisonResult
@@ -86,6 +88,9 @@ export function compare(before, after, options = {}) {
   const regressions = metrics.filter((m) => m.status === 'regression')
   const improvements = metrics.filter((m) => m.status === 'improvement')
   const unchangedCount = metrics.filter((m) => m.status === 'unchanged').length
+  // Metrics present in only one run or non-comparable (added/removed/unknown).
+  // Tracked so the four counts total metrics.length rather than silently drop.
+  const otherCount = metrics.length - regressions.length - improvements.length - unchangedCount
 
   return {
     schemaVersion: COMPARISON_SCHEMA_VERSION,
@@ -101,6 +106,7 @@ export function compare(before, after, options = {}) {
       regressionCount: regressions.length,
       improvementCount: improvements.length,
       unchangedCount,
+      otherCount,
       hasRegressions: regressions.length > 0,
     },
     metrics,

@@ -68,6 +68,12 @@ describe('compare()', () => {
     expect(diff.regressions.some((m) => m.key === 'paint.firstContentfulPaint')).toBe(true)
     expect(diff.improvements.some((m) => m.key === 'bundles.totals.transferSize')).toBe(true)
     expect(diff.improvements.some((m) => m.key === 'cache.counts.memory')).toBe(true)
+
+    // The four summary counts account for every metric, including non-comparable ones.
+    const { regressionCount, improvementCount, unchangedCount, otherCount } = diff.summary
+    expect(regressionCount + improvementCount + unchangedCount + otherCount).toBe(
+      diff.metrics.length,
+    )
   })
 
   it('respects percent threshold for small absolute changes', () => {

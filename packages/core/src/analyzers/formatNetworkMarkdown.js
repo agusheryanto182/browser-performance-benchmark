@@ -1,3 +1,5 @@
+import { sanitizeMarkdownCode } from '../reporters/escapeMarkdown.js'
+
 /**
  * Markdown snippet for the network section.
  * Hook for future full reporters (Phase 7) — not a complete report generator.
@@ -6,7 +8,7 @@
  * @returns {string}
  */
 export function formatNetworkMarkdownSnippet(network) {
-  if (!network) {
+  if (!network || !network.totals) {
     return '## Network\n\n_No network analysis available._\n'
   }
 
@@ -26,7 +28,7 @@ export function formatNetworkMarkdownSnippet(network) {
 
   if (network.slowest) {
     lines.push(
-      `**Slowest:** \`${network.slowest.name}\` (${network.slowest.kind}, ${network.slowest.duration} ms)`,
+      `**Slowest:** \`${sanitizeMarkdownCode(network.slowest.name)}\` (${network.slowest.kind}, ${network.slowest.duration} ms)`,
       '',
     )
   } else {
@@ -35,7 +37,7 @@ export function formatNetworkMarkdownSnippet(network) {
 
   if (network.largest) {
     lines.push(
-      `**Largest response:** \`${network.largest.name}\` (transfer ${network.largest.transferSize})`,
+      `**Largest response:** \`${sanitizeMarkdownCode(network.largest.name)}\` (transfer ${network.largest.transferSize})`,
       '',
     )
   }

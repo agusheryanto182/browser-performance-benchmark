@@ -40,8 +40,15 @@ export function createRunnerApi() {
     schemaVersion: SCHEMA_VERSION,
     start(options = {}) {
       try {
-        getBenchmark(options).start(options)
-        return { ok: true, state: getBenchmark().getState() }
+        // Start a fresh benchmark whenever none is actively collecting, so a new
+        // run's factory options are not inherited from a previous run's first
+        // start() (createBenchmark freezes factory options at construction). If a
+        // run is already collecting, reuse it so start() raises AlreadyStarted.
+        if (!instance || instance.getState() === 'idle') {
+          instance = createBenchmark(options)
+        }
+        instance.start(options)
+        return { ok: true, state: instance.getState() }
       } catch (error) {
         return {
           ok: false,

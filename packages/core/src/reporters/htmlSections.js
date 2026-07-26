@@ -94,7 +94,7 @@ export function formatPaintHtml(paint) {
  * @returns {string}
  */
 export function formatBundlesHtml(bundles) {
-  if (!bundles) {
+  if (!bundles || !bundles.js || !bundles.css || !bundles.totals) {
     return section('Bundles', '<p class="muted">No bundle analysis available.</p>')
   }
   const b = bundles
@@ -120,7 +120,7 @@ ${largest}`,
  * @returns {string}
  */
 export function formatNetworkHtml(network) {
-  if (!network) {
+  if (!network || !network.totals) {
     return section('Network (API-like)', '<p class="muted">No network analysis available.</p>')
   }
   const n = network
@@ -151,7 +151,7 @@ ${largest}`,
  * @returns {string}
  */
 export function formatCacheHtml(cache) {
-  if (!cache) {
+  if (!cache || !cache.counts) {
     return section('Cache', '<p class="muted">No cache analysis available.</p>')
   }
   return section(

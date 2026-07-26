@@ -9,6 +9,7 @@
 
 import { normalizeReportOptions } from './reportOptions.js'
 import { buildMarkdownBody, resolveReportTitle } from './sections.js'
+import { escapeMarkdownText } from './escapeMarkdown.js'
 
 /**
  * @param {import('../schema/types.js').BenchmarkResult} result
@@ -26,7 +27,7 @@ export function generateNotion(result, options = {}) {
 
   return (
     [
-      `# ${title}`,
+      `# ${escapeMarkdownText(title)}`,
       '',
       '> Paste this report into Notion. Tables and callouts map cleanly from Markdown.',
       '',
