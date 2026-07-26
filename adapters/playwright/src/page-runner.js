@@ -92,7 +92,12 @@ export const runnerApi = createRunnerApi()
  */
 export function boot() {
   if (typeof window !== 'undefined') {
-    window.__BPB_RUNNER__ = runnerApi
+    // Idempotent: keep an existing runner (and any in-progress benchmark) if the
+    // IIFE is injected more than once, mirroring the extension controller.
+    if (!window.__BPB_RUNNER__) {
+      window.__BPB_RUNNER__ = runnerApi
+    }
+    return window.__BPB_RUNNER__
   }
   return runnerApi
 }

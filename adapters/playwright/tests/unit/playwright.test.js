@@ -7,7 +7,7 @@ import { access, mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { assertRunnerBuilt, collectBenchmarkOnPage } from '../../src/collectOnPage.js'
-import { createRunnerApi } from '../../src/page-runner.js'
+import { boot, createRunnerApi } from '../../src/page-runner.js'
 import { PAGE_RUNNER_IIFE } from '../../src/paths.js'
 
 describe('page runner api', () => {
@@ -26,6 +26,16 @@ describe('page runner api', () => {
     const stopped = api.stop()
     expect(stopped.ok).toBe(true)
     expect(stopped.result?.schemaVersion).toBeTruthy()
+  })
+
+  it('boot() does not clobber an already-injected runner', () => {
+    const sentinel = { sentinel: true }
+    // @ts-expect-error test setup — stand in for an earlier injection's runner
+    window.__BPB_RUNNER__ = sentinel
+    expect(boot()).toBe(sentinel)
+    expect(window.__BPB_RUNNER__).toBe(sentinel)
+    // @ts-expect-error cleanup
+    delete window.__BPB_RUNNER__
   })
 })
 

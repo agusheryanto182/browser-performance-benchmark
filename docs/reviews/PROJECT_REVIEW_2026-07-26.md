@@ -246,3 +246,31 @@ Pass audit kedua (verifikasi patch + sapuan dalam Playwright/scripts/navigation/
 **Tes baru:** +2 (escaping Markdown page-controlled strings; invariant total count `compare`). **Verifikasi:** `npm run check` hijau (159 tes, coverage 98.7%), `npm run build` sukses, dan bukti fungsional escaping (`## Injected` tak lolos sebagai heading, `\|` ter-escape).
 
 **Area diverifikasi bersih pada putaran ini:** cleanup async Playwright, kontrak field engine→analyzer→reporter→compare, math SPA attribution & state machine, `buildMetricDiff`, dedup/eviksi collector, dan build scripts.
+
+---
+
+## 9. Putaran ketiga — verifikasi extension via Playwright (2026-07-26)
+
+Diminta memverifikasi alur **extension** dengan Playwright. Ditemukan bug **paling berdampak** sejauh ini.
+
+### 🔴 HIGH-14 — Alur Start→Stop extension rusak total (re-injeksi mereset benchmark)
+
+**File:** `adapters/extension/src/page/page-entry.js` (`boot`) — dipicu oleh `adapters/extension/src/popup/bridge.js` (`runOnTab`)
+
+`runOnTab` **me-re-inject IIFE page** (`chrome.scripting.executeScript({ files, world:'MAIN' })`) **sebelum setiap command**, lalu menjalankan command. Re-injeksi menjalankan ulang bundle → mereset `let instance = null` dan menimpa `window.__BPB_EXTENSION__` dengan controller baru. Akibatnya command **STOP menghapus benchmark** yang dimulai **START** → `stop()`/download selalu gagal. Komentar bridge _"re-inject is safe — page boot is idempotent"_ adalah asumsi yang keliru: `boot()` menimpa tanpa syarat.
+
+**Terverifikasi dengan Playwright** (reproduksi setia — re-inject IIFE sebelum tiap command):
+
+```
+A) Alur popup nyata (re-inject tiap command)
+   START: ok:true  (state collecting)
+   STOP : ok:false  error "Benchmark has not been started. Call start() before stop()."
+B) Kontrol (inject sekali, seperti bookmarklet/Playwright)
+   START: ok:true → STOP: ok:true
+```
+
+**Dampak:** fungsi inti extension (Start → Stop → download JSON/Markdown) **tidak pernah berhasil** lewat popup. Bookmarklet & CLI/Playwright tidak terpengaruh (inject sekali + cek keberadaan `window.__BPB_*`).
+
+**Perbaikan:** `boot()` dibuat benar-benar idempotent — **tidak menimpa** `window.__BPB_EXTENSION__` bila sudah ada (mempertahankan controller + benchmark yang sedang berjalan). Guard yang sama diterapkan pada `page-runner.js` (`window.__BPB_RUNNER__`) untuk konsistensi/hardening.
+
+**Verifikasi ulang (setelah fix):** reproduksi Playwright yang sama → **A) STOP ok:true, hasResult:true, schema 1.4.0**. `npm run check` hijau (161 tes; +2 tes kontrak "boot tidak menimpa controller yang sudah ada"), `npm run build` sukses.

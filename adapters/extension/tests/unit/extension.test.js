@@ -96,4 +96,17 @@ describe('page runCommand', () => {
     expect(stopped.status?.hasResult).toBe(true)
     expect(runCommand('unknown').ok).toBe(false)
   })
+
+  it('boot() does not clobber an already-injected controller', () => {
+    // The popup re-injects this IIFE before every command; a fresh injection must
+    // NOT replace an existing controller, or the benchmark started by a previous
+    // command (held in the earlier injection's closure) is discarded and stop()
+    // fails with "not started". Simulate that prior controller with a sentinel.
+    const sentinel = { sentinel: true }
+    // @ts-expect-error test setup — stand in for an earlier injection's controller
+    window.__BPB_EXTENSION__ = sentinel
+    const returned = boot()
+    expect(returned).toBe(sentinel)
+    expect(window.__BPB_EXTENSION__).toBe(sentinel)
+  })
 })

@@ -103,11 +103,19 @@ export const extensionPageApi = {
 /**
  * Boot MAIN-world controller (idempotent).
  *
+ * The popup re-injects this IIFE before every command (chrome.scripting), which
+ * re-runs the bundle with a fresh module-level `instance`. We must NOT overwrite
+ * an existing controller, or an in-progress benchmark (started by a previous
+ * command) would be discarded — making stop()/download always fail.
+ *
  * @returns {typeof extensionPageApi}
  */
 export function boot() {
   if (typeof window !== 'undefined') {
-    window.__BPB_EXTENSION__ = extensionPageApi
+    if (!window.__BPB_EXTENSION__) {
+      window.__BPB_EXTENSION__ = extensionPageApi
+    }
+    return window.__BPB_EXTENSION__
   }
   return extensionPageApi
 }
