@@ -33,6 +33,11 @@ export {
   analyzeCompression,
   classifyCompression,
   formatCompressionMarkdownSnippet,
+  analyzeHttpErrors,
+  classifyHttpStatus,
+  formatHttpErrorsMarkdownSnippet,
+  HTTP_ERROR_MIN_STATUS,
+  analyzeWindowCoverage,
 } from './analyzers/index.js'
 export { attributeResourcesInWindow, buildNavigationSegment } from './navigation/index.js'
 export {

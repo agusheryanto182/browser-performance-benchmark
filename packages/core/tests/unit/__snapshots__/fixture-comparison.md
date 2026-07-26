@@ -5,8 +5,8 @@
 | Field | Value |
 | --- | --- |
 | Comparison schema | 1.0.0 |
-| Before schema | 1.4.0 |
-| After schema | 1.4.0 |
+| Before schema | 1.5.0 |
+| After schema | 1.5.0 |
 | Regressions | 2 |
 | Improvements | 0 |
 | Unchanged | 18 |
@@ -33,11 +33,11 @@
 | `network.totals.duration` | 150 | 150 | 0 | 0.0% | unchanged |
 | `network.totals.transferSize` | 3000 | 3000 | 0 | 0.0% | unchanged |
 | `cache.counts.network` | 3 | 3 | 0 | 0.0% | unchanged |
-| `cache.counts.unknown` | 0 | 0 | 0 | _n/a_ | unchanged |
+| `cache.counts.unknown` | 1 | 1 | 0 | 0.0% | unchanged |
 | `cache.counts.memory` | 0 | 0 | 0 | _n/a_ | unchanged |
 | `compression.counts.none` | 0 | 0 | 0 | _n/a_ | unchanged |
-| `compression.counts.unknown` | 3 | 3 | 0 | 0.0% | unchanged |
-| `resources.count` | 3 | 3 | 0 | 0.0% | unchanged |
+| `compression.counts.unknown` | 4 | 4 | 0 | 0.0% | unchanged |
+| `resources.count` | 4 | 4 | 0 | 0.0% | unchanged |
 
 ## Regressions
 

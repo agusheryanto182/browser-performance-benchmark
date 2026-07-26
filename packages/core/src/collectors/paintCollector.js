@@ -41,7 +41,9 @@ export function createPaintCollector() {
    * Seed paints from performance.getEntriesByType('paint').
    */
   function seedFromBuffer() {
-    if (typeof performance?.getEntriesByType !== 'function') {
+    // `typeof performance?.x` still evaluates the bare identifier, so it throws a
+    // ReferenceError when the global is absent. hasPerformance() guards it safely.
+    if (!hasPerformance() || typeof performance.getEntriesByType !== 'function') {
       return
     }
 

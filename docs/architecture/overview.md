@@ -29,7 +29,19 @@ Core never imports adapters.
 
 ## Result schema
 
-`schemaVersion: "1.4.0"` — see [public-api.md](../api/public-api.md).
+`schemaVersion: "1.5.0"` — see [public-api.md](../api/public-api.md).
+
+### Measurement honesty
+
+Analyzers never present an unmeasurable value as a real one. Where Resource Timing withholds data
+(cross-origin without `Timing-Allow-Origin`), the count of unknown rows is tracked next to the
+totals — `bundles.unknownSizeCount`, `network.unknownSizeCount`, `network.unknownStatusCount`,
+`httpErrors.opaqueCount` — and reporters print `unknown` instead of `0`. A candidate with no
+measurable size can never be selected as a "largest" entry.
+
+`meta.recording` states the window `start()`/`stop()` actually measured. Because `start()` seeds
+from the pre-existing Resource Timing buffer, a result normally also contains page-load resources
+that predate the window; those are counted separately rather than folded into `meta.durationMs`.
 
 ## Related ADRs
 

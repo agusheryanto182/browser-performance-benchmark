@@ -43,9 +43,10 @@ export function canInjectIntoUrl(url) {
  * @param {ScriptingApi} deps.scripting
  * @param {number} deps.tabId
  * @param {string} deps.command
+ * @param {{ label?: string }} [deps.payload] Extra command arguments (SPA navigation label).
  * @returns {Promise<object>}
  */
-export async function runOnTab({ scripting, tabId, command }) {
+export async function runOnTab({ scripting, tabId, command, payload = {} }) {
   // Inject (re-inject is safe — page boot is idempotent).
   await scripting.executeScript({
     target: { tabId },
@@ -56,14 +57,14 @@ export async function runOnTab({ scripting, tabId, command }) {
   const results = await scripting.executeScript({
     target: { tabId },
     world: 'MAIN',
-    func: (cmd) => {
+    func: (cmd, args) => {
       const api = window.__BPB_EXTENSION__
       if (!api || typeof api.runCommand !== 'function') {
         return { ok: false, command: cmd, error: 'Extension page API missing after inject.' }
       }
-      return api.runCommand(cmd)
+      return api.runCommand(cmd, args)
     },
-    args: [command],
+    args: [command, payload],
   })
 
   const first = Array.isArray(results) ? results[0] : null

@@ -7,7 +7,8 @@
  * @param {object[]} [options.resource]
  * @param {string[]} [options.supportedEntryTypes]
  * @param {boolean} [options.disableObserver]
- * @returns {{ addResource: (entry: object) => void, restore: () => void }}
+ * @param {number} [options.now=0] Initial performance.now() value (document time origin).
+ * @returns {{ addResource: (entry: object) => void, advance: (ms: number) => void, restore: () => void }}
  */
 export function installPerformanceMock(options = {}) {
   const store = {
@@ -19,8 +20,13 @@ export function installPerformanceMock(options = {}) {
   const originalPerformance = globalThis.performance
   const originalObserver = globalThis.PerformanceObserver
 
+  // A controllable clock in the document time origin. Date.now() would put the recording
+  // window in epoch space while resource startTime values stay page-relative, so window
+  // coverage could never be compared meaningfully.
+  let clock = typeof options.now === 'number' ? options.now : 0
+
   const performanceMock = {
-    now: () => Date.now(),
+    now: () => clock,
     getEntriesByType(type) {
       if (type === 'navigation') return [...store.navigation]
       if (type === 'paint') return [...store.paint]
@@ -87,6 +93,9 @@ export function installPerformanceMock(options = {}) {
   return {
     addResource(entry) {
       store.resource.push(entry)
+    },
+    advance(ms) {
+      clock += ms
     },
     restore() {
       globalThis.performance = originalPerformance

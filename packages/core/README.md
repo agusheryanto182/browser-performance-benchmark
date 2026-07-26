@@ -19,7 +19,7 @@ npm run bpb -- compare --before before.json --after after.json --out diff.md
 | --------------------- | ------------------------------------------ |
 | `createBenchmark`     | Factory with lifecycle + reports + compare |
 | `compare` / reporters | Pure Node-safe helpers                     |
-| `SCHEMA_VERSION`      | `1.4.0`                                    |
+| `SCHEMA_VERSION`      | `1.5.0`                                    |
 | `PHASE`               | `11`                                       |
 
 See `docs/guides/ci-authenticated.md` for Playwright `storageState` auth.

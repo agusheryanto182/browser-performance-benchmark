@@ -19,7 +19,7 @@ describe('regression: compare schema mismatch', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(SchemaMismatchError)
       expect(/** @type {SchemaMismatchError} */ (error).code).toBe('SCHEMA_MISMATCH')
-      expect(/** @type {SchemaMismatchError} */ (error).beforeSchemaVersion).toBe('1.4.0')
+      expect(/** @type {SchemaMismatchError} */ (error).beforeSchemaVersion).toBe('1.5.0')
       expect(/** @type {SchemaMismatchError} */ (error).afterSchemaVersion).toBe('2.1.0')
     }
   })

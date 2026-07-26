@@ -29,6 +29,8 @@ function getBenchmark(options = {}) {
  *   schemaVersion: string,
  *   start: (options?: object) => { ok: boolean, state: string, error?: string },
  *   stop: () => { ok: boolean, result?: object, error?: string },
+ *   startNavigation: (label?: string) => { ok: boolean, state: string, error?: string },
+ *   stopNavigation: () => { ok: boolean, segment?: object, error?: string },
  *   getState: () => string,
  *   reset: () => { ok: boolean },
  * }}
@@ -61,6 +63,28 @@ export function createRunnerApi() {
       try {
         const result = getBenchmark().stop()
         return { ok: true, result }
+      } catch (error) {
+        return {
+          ok: false,
+          error: error instanceof Error ? error.message : String(error),
+        }
+      }
+    },
+    startNavigation(label = '') {
+      try {
+        getBenchmark().startNavigation(label)
+        return { ok: true, state: getBenchmark().getState() }
+      } catch (error) {
+        return {
+          ok: false,
+          state: instance ? instance.getState() : 'idle',
+          error: error instanceof Error ? error.message : String(error),
+        }
+      }
+    },
+    stopNavigation() {
+      try {
+        return { ok: true, segment: getBenchmark().stopNavigation() }
       } catch (error) {
         return {
           ok: false,

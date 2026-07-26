@@ -23,7 +23,7 @@ describe('core public exports (Phase 11)', () => {
     expect(PACKAGE_NAME).toBe('browser-performance-benchmark')
     expect(PHASE).toBe(11)
     expect(PHASE_STATUS).toMatch(/Phase 11/i)
-    expect(SCHEMA_VERSION).toBe('1.4.0')
+    expect(SCHEMA_VERSION).toBe('1.5.0')
   })
 
   it('exports createBenchmark factory', () => {
@@ -56,7 +56,7 @@ describe('createBenchmark lifecycle', () => {
 
     const result = bench.stop()
     expect(bench.getState()).toBe('idle')
-    expect(result.schemaVersion).toBe('1.4.0')
+    expect(result.schemaVersion).toBe('1.5.0')
     expect(result.meta.durationMs).toBeGreaterThanOrEqual(0)
     expect(result.navigation?.domComplete).toBe(1100)
     expect(result.paint?.firstPaint).toBe(90)
@@ -139,7 +139,7 @@ describe('createBenchmark lifecycle', () => {
 
     const json = bench.toJSON(result, false)
     const parsed = JSON.parse(json)
-    expect(parsed.schemaVersion).toBe('1.4.0')
+    expect(parsed.schemaVersion).toBe('1.5.0')
   })
 
   it('throws when toJSON has no result', () => {

@@ -63,7 +63,7 @@ describe('generateJSON', () => {
     const result = createFixtureResult()
     const text = generateJSON(result)
     expect(text).toContain('\n')
-    expect(JSON.parse(text).schemaVersion).toBe('1.4.0')
+    expect(JSON.parse(text).schemaVersion).toBe('1.5.0')
   })
 
   it('supports compact mode and rejects bad input', () => {

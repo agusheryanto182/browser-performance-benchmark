@@ -25,7 +25,7 @@ th { background: #ebe6dc; font-weight: 600; width: 40%; }
 <main>
 <section>
 <h2>Meta</h2>
-<table><tr><th>Schema</th><td>1.4.0</td></tr><tr><th>Created</th><td>2026-07-24T10:00:00.000Z</td></tr><tr><th>Duration (ms)</th><td>1250</td></tr><tr><th>URL</th><td>https://example.test/app</td></tr><tr><th>Title</th><td>Fixture App</td></tr><tr><th>User agent</th><td>FixtureAgent/1.0</td></tr><tr><th>Resources</th><td>3</td></tr><tr><th>SPA navigations</th><td>1</td></tr></table><h3>Warnings</h3><ul><li>Paint Timing entries were empty.</li></ul>
+<table><tr><th>Schema</th><td>1.5.0</td></tr><tr><th>Created</th><td>2026-07-24T10:00:00.000Z</td></tr><tr><th>Duration (ms)</th><td>1250</td></tr><tr><th>URL</th><td>https://example.test/app</td></tr><tr><th>Title</th><td>Fixture App</td></tr><tr><th>User agent</th><td>FixtureAgent/1.0</td></tr><tr><th>Resources</th><td>4</td></tr><tr><th>SPA navigations</th><td>1</td></tr><tr><th>Recording window</th><td>150 ms → 1400 ms (page time origin)</td></tr><tr><th>Resources in window</th><td>3 inside · 1 buffered before · 0 after</td></tr></table><h3>Warnings</h3><ul><li>Paint Timing entries were empty.</li></ul>
 </section>
 <section>
 <h2>Navigation Timing</h2>
@@ -51,17 +51,23 @@ th { background: #ebe6dc; font-weight: 600; width: 40%; }
 <table><tr><th>Count</th><td>1</td></tr><tr><th>Fetch</th><td>1</td></tr><tr><th>XHR</th><td>0</td></tr><tr><th>Other</th><td>0</td></tr><tr><th>Total duration (ms)</th><td>150</td></tr><tr><th>Total transfer</th><td>3000</td></tr></table>
 <p><strong>Slowest:</strong> https://example.test/api/users (fetch, 150 ms)</p>
 <p><strong>Largest:</strong> https://example.test/api/users (transfer 3000)</p>
+
 </section>
 <section>
 <h2>Cache</h2>
-<table><tr><th>Memory</th><td>0</td></tr><tr><th>Disk</th><td>0</td></tr><tr><th>Network</th><td>3</td></tr><tr><th>Unknown</th><td>0</td></tr><tr><th>Total</th><td>3</td></tr></table>
+<table><tr><th>Memory</th><td>0</td></tr><tr><th>Disk</th><td>0</td></tr><tr><th>Network</th><td>3</td></tr><tr><th>Unknown</th><td>1</td></tr><tr><th>Total</th><td>4</td></tr></table>
 <p class="note">Best-effort from Resource Timing (deliveryType / transferSize / duration). Cross-origin without Timing-Allow-Origin often yields unknown.</p>
 </section>
 <section>
 <h2>Compression</h2>
-<table><tr><th>gzip</th><td>0</td></tr><tr><th>brotli</th><td>0</td></tr><tr><th>deflate</th><td>0</td></tr><tr><th>none</th><td>0</td></tr><tr><th>unknown</th><td>3</td></tr><tr><th>Total</th><td>3</td></tr></table>
+<table><tr><th>gzip</th><td>0</td></tr><tr><th>brotli</th><td>0</td></tr><tr><th>deflate</th><td>0</td></tr><tr><th>none</th><td>0</td></tr><tr><th>unknown</th><td>4</td></tr><tr><th>Total</th><td>4</td></tr></table>
 <p>Encoded total: 58300 · Decoded total: 149000</p>
 <p class="note">Best-effort: prefer contentEncoding when present; else compare encoded vs decoded body sizes. Size-only compression kind cannot distinguish gzip vs brotli.</p>
+</section>
+<section>
+<h2>HTTP Errors</h2>
+<p><strong>1 failed response(s)</strong> — 0 API-like, 1 other resource(s).</p>
+<table><thead><tr><th>Status</th><th>Kind</th><th>Resource</th></tr></thead><tbody><tr><td>404</td><td>img</td><td>https://example.test/static/missing.png</td></tr></tbody></table><p class="note">Note: 2 of 4 resource(s) expose no HTTP status (opaque cross-origin) and cannot be checked for failure.</p>
 </section>
 <section>
 <h2>SPA Navigations</h2>

@@ -165,7 +165,7 @@ export function createResourceCollector(options) {
     }
 
     // Final flush from the performance timeline.
-    if (typeof performance?.getEntriesByType === 'function') {
+    if (hasPerformance() && typeof performance.getEntriesByType === 'function') {
       try {
         for (const entry of performance.getEntriesByType('resource')) {
           pushEntry(entry)
@@ -190,7 +190,7 @@ export function createResourceCollector(options) {
    */
   function snapshot() {
     // Best-effort flush from the live Performance timeline.
-    if (typeof performance?.getEntriesByType === 'function') {
+    if (hasPerformance() && typeof performance.getEntriesByType === 'function') {
       try {
         for (const entry of performance.getEntriesByType('resource')) {
           pushEntry(entry)

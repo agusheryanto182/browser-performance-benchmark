@@ -123,6 +123,46 @@ describe('analyzeNetwork', () => {
     expect(analyzeNetwork(/** @type {any} */ (null)).count).toBe(0)
   })
 
+  it('never picks an unmeasurable response as largest', () => {
+    const analysis = analyzeNetwork([
+      resource({
+        name: 'https://example.test/api/first',
+        transferSize: 0,
+        encodedBodySize: 0,
+        decodedBodySize: 0,
+        responseStatus: 200,
+      }),
+      resource({
+        name: 'https://example.test/api/second',
+        transferSize: 0,
+        encodedBodySize: 0,
+        decodedBodySize: 0,
+        responseStatus: 200,
+      }),
+    ])
+
+    // Both report 0 bytes: size is unknown, so there is no honest "largest".
+    expect(analysis.unknownSizeCount).toBe(2)
+    expect(analysis.largest).toBeNull()
+    expect(analysis.slowest).not.toBeNull()
+  })
+
+  it('ranks largest among measurable responses only', () => {
+    const analysis = analyzeNetwork([
+      resource({
+        name: 'https://example.test/api/opaque',
+        transferSize: 0,
+        encodedBodySize: 0,
+        decodedBodySize: 0,
+      }),
+      resource({ name: 'https://example.test/api/small', transferSize: 10 }),
+      resource({ name: 'https://example.test/api/large', transferSize: 900 }),
+    ])
+
+    expect(analysis.unknownSizeCount).toBe(1)
+    expect(analysis.largest?.name).toContain('/api/large')
+  })
+
   it('treats opaque cross-origin status 0 as unknown, not "0"', () => {
     const analysis = analyzeNetwork([
       resource({ name: 'https://cdn.other/api/opaque', responseStatus: 0 }),
@@ -157,6 +197,27 @@ describe('formatNetworkMarkdownSnippet', () => {
       analyzeNetwork([resource({ name: 'https://example.test/api/a', duration: 12 })]),
     )
     expect(md).toMatch(/unknown HTTP status/i)
+  })
+
+  it('reports unmeasurable totals as unknown instead of 0', () => {
+    const md = formatNetworkMarkdownSnippet(
+      analyzeNetwork([
+        resource({
+          name: 'https://example.test/api/a',
+          transferSize: 0,
+          encodedBodySize: 0,
+          decodedBodySize: 0,
+          responseStatus: 200,
+        }),
+      ]),
+    )
+
+    expect(md).toContain('| Total transfer | _unknown_ |')
+    expect(md).toContain(
+      '_Largest response unavailable: no API request reported a measurable size._',
+    )
+    expect(md).toContain('1 of 1 API response(s) reported 0 bytes — size unknown, not empty')
+    expect(md).not.toContain('**Largest response:**')
   })
 })
 

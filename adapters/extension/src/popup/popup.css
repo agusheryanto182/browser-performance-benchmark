@@ -37,6 +37,17 @@ header h1 {
   margin-bottom: 8px;
 }
 
+input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #8a8374;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font: inherit;
+  background: #fff;
+  color: #1b1b1b;
+}
+
 button {
   appearance: none;
   border: 1px solid #8a8374;

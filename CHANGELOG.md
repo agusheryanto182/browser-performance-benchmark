@@ -9,10 +9,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Schema `1.5.0` (additive): `httpErrors` analysis, `network.unknownSizeCount`, and optional
+  `meta.recording` window. `compare()` still accepts 1.4.0 against 1.5.0 (MAJOR unchanged).
+- `HTTP Errors` section in the Markdown, Notion, and HTML reports — surfaces failed responses
+  (status >= 400) for **all** resources, including static assets the network analysis skips.
+- SPA navigation commands in the MV3 extension (`startNavigation` / `stopNavigation`) with a route
+  label field in the popup, plus the matching methods on the Playwright page runner. SPA segments
+  were previously unreachable outside the library API.
+- New analyzer exports: `analyzeHttpErrors`, `classifyHttpStatus`,
+  `formatHttpErrorsMarkdownSnippet`, `HTTP_ERROR_MIN_STATUS`, `analyzeWindowCoverage`.
 - Phase 11 CLI (`bpb run` / `bpb compare`), Playwright helper, and composite GitHub Action.
 - Page-runner IIFE for headless in-page collection (`npm run build`).
 - Authenticated CI guide using Playwright `storageState`.
 - CI workflow builds adapters after tests.
+
+### Fixed
+
+- `network.largest` no longer reports an arbitrary request whose size is unknown. All
+  cross-origin API responses without `Timing-Allow-Origin` report `0` bytes, so the first one
+  won the comparison and reports claimed a "largest response (transfer 0)".
+- Markdown and HTML reports render an unmeasurable `Total transfer` as `unknown` rather than `0`.
+- Unknown-data warnings fire at a majority ratio instead of only at 100%, so a result with
+  85% unclassifiable rows is no longer reported without any caveat.
+- `paintCollector` and `resourceCollector` no longer throw `ReferenceError` when the
+  `performance` global is absent — `typeof performance?.x` still evaluates the bare identifier.
 
 ### Added (earlier unreleased)
 

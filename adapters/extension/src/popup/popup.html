@@ -19,6 +19,23 @@
       <button type="button" id="btn-stop" data-command="stop">Stop</button>
     </div>
     <div class="row">
+      <input
+        type="text"
+        id="nav-label"
+        placeholder="SPA route label (e.g. /admin/users)"
+        autocomplete="off"
+      />
+    </div>
+    <div class="row">
+      <button type="button" id="btn-nav-start" data-command="startNavigation" disabled>
+        Mark route start
+      </button>
+      <button type="button" id="btn-nav-stop" data-command="stopNavigation" disabled>
+        Mark route end
+      </button>
+    </div>
+
+    <div class="row">
       <button type="button" id="btn-json" data-command="downloadJSON" disabled>JSON</button>
       <button type="button" id="btn-md" data-command="downloadMarkdown" disabled>Markdown</button>
       <button type="button" id="btn-reset" data-command="reset">Reset</button>

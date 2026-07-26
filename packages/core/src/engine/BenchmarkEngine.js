@@ -9,6 +9,8 @@ import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
 import { analyzeCache } from '../analyzers/cacheAnalyzer.js'
 import { analyzeCompression } from '../analyzers/compressionAnalyzer.js'
+import { analyzeHttpErrors } from '../analyzers/httpErrorAnalyzer.js'
+import { analyzeWindowCoverage } from '../analyzers/windowCoverage.js'
 import { buildNavigationSegment } from '../navigation/buildSegment.js'
 import {
   collectNavigationTiming,
@@ -16,6 +18,24 @@ import {
   createResourceCollector,
 } from '../collectors/index.js'
 import { deepFreeze, hasPerformance, resolveOptions } from '../utils/index.js'
+
+/**
+ * Share of a data set that must be unclassifiable before a warning is raised.
+ *
+ * Warning only at 100% hid the common case: a same-origin document loading most of its
+ * data cross-origin still leaves the majority of rows unknown while a handful of local
+ * assets keep the ratio under 1.
+ */
+export const UNKNOWN_WARNING_RATIO = 0.5
+
+/**
+ * @param {number} unknown
+ * @param {number} total
+ * @returns {boolean}
+ */
+function exceedsUnknownRatio(unknown, total) {
+  return total > 0 && unknown > 0 && unknown / total >= UNKNOWN_WARNING_RATIO
+}
 
 /**
  * Lifecycle orchestrator: idle → collecting → (optional navigationCollecting) → idle.
@@ -33,6 +53,13 @@ export class BenchmarkEngine {
     this._options = null
     /** @type {number|null} */
     this._startedAt = null
+    /**
+     * True when performance.now() drove the session clock, which makes the recording
+     * window comparable to resource startTime values. Date.now() fallbacks are not.
+     *
+     * @type {boolean}
+     */
+    this._sharesTimeOrigin = false
     /** @type {import('../schema/types.js').BenchmarkResult|null} */
     this._lastResult = null
     /** @type {ReturnType<typeof createPaintCollector>|null} */
@@ -78,8 +105,8 @@ export class BenchmarkEngine {
       )
     }
 
-    this._startedAt =
-      hasPerformance() && typeof performance.now === 'function' ? performance.now() : Date.now()
+    this._sharesTimeOrigin = hasPerformance() && typeof performance.now === 'function'
+    this._startedAt = this._sharesTimeOrigin ? performance.now() : Date.now()
 
     if (this._options.collectPaint) {
       this._paintCollector = createPaintCollector()
@@ -220,12 +247,28 @@ export class BenchmarkEngine {
     const network = analyzeNetwork(resources)
     const cache = analyzeCache(resources)
     const compression = analyzeCompression(resources)
+    const httpErrors = analyzeHttpErrors(resources)
     const navigations = [...this._navigations]
+
+    const coverage = this._sharesTimeOrigin
+      ? analyzeWindowCoverage(resources, { startTime: this._startedAt, endTime: endedAt })
+      : null
 
     const meta = {
       createdAt: new Date().toISOString(),
       durationMs,
       warnings: [...this._warnings],
+      /** @type {import('../schema/types.js').RecordingWindow|undefined} */
+      recording: coverage
+        ? {
+            startTime: this._startedAt,
+            endTime: endedAt,
+            durationMs,
+            resourcesBefore: coverage.before,
+            resourcesInside: coverage.inside,
+            resourcesAfter: coverage.after,
+          }
+        : undefined,
       /** @type {string|undefined} */
       userAgent: undefined,
       /** @type {string|undefined} */
@@ -250,21 +293,31 @@ export class BenchmarkEngine {
       )
     }
 
-    if (network.count > 0 && network.unknownStatusCount === network.count) {
+    // Surface best-effort limits once most rows cannot be classified — not only at 100%.
+    if (exceedsUnknownRatio(network.unknownStatusCount, network.count)) {
       meta.warnings.push(
-        'Network analysis: HTTP status unavailable for all API-like resources (common in Resource Timing).',
+        `Network analysis: HTTP status unavailable for ${network.unknownStatusCount}/${network.count} API-like resource(s) (common in Resource Timing).`,
+      )
+    }
+    if (exceedsUnknownRatio(network.unknownSizeCount, network.count)) {
+      meta.warnings.push(
+        `Network analysis: response size unknown for ${network.unknownSizeCount}/${network.count} API-like resource(s); reported totals understate real transfer.`,
+      )
+    }
+    if (exceedsUnknownRatio(cache.counts.unknown, cache.total)) {
+      meta.warnings.push(
+        `Cache analysis: ${cache.counts.unknown}/${cache.total} resource(s) classified as unknown (often cross-origin without Timing-Allow-Origin).`,
+      )
+    }
+    if (exceedsUnknownRatio(compression.counts.unknown, compression.total)) {
+      meta.warnings.push(
+        `Compression analysis: encoding unknown for ${compression.counts.unknown}/${compression.total} resource(s) (sizes missing or algorithm not exposed).`,
       )
     }
 
-    // Surface best-effort limits when most resources cannot be classified.
-    if (cache.total > 0 && cache.counts.unknown === cache.total) {
+    if (coverage && coverage.before > 0) {
       meta.warnings.push(
-        'Cache analysis: all resources classified as unknown (often cross-origin without Timing-Allow-Origin).',
-      )
-    }
-    if (compression.total > 0 && compression.counts.unknown === compression.total) {
-      meta.warnings.push(
-        'Compression analysis: encoding unknown for all resources (sizes missing or algorithm not exposed).',
+        `Recording window: ${coverage.before} of ${resources.length} resource(s) were already in the Resource Timing buffer before start() and fall outside the ${Math.round(durationMs)} ms window.`,
       )
     }
 
@@ -277,6 +330,7 @@ export class BenchmarkEngine {
           ...(meta.userAgent ? { userAgent: meta.userAgent } : {}),
           ...(meta.url ? { url: meta.url } : {}),
           ...(meta.title ? { title: meta.title } : {}),
+          ...(meta.recording ? { recording: meta.recording } : {}),
         },
         navigation,
         paint,
@@ -285,6 +339,7 @@ export class BenchmarkEngine {
         network,
         cache,
         compression,
+        httpErrors,
         navigations,
       }),
     )
@@ -294,6 +349,7 @@ export class BenchmarkEngine {
     this._state = 'idle'
     this._options = null
     this._startedAt = null
+    this._sharesTimeOrigin = false
     this._warnings = []
     this._navigations = []
     this._openNavigation = null
@@ -309,6 +365,7 @@ export class BenchmarkEngine {
     this._state = 'idle'
     this._options = null
     this._startedAt = null
+    this._sharesTimeOrigin = false
     this._warnings = []
     this._navigations = []
     this._openNavigation = null

@@ -68,6 +68,29 @@ describe('bridge helpers', () => {
     expect(calls[0].files).toEqual([PAGE_SCRIPT_FILE])
     expect(calls[0].world).toBe('MAIN')
     expect(calls[1].world).toBe('MAIN')
+    // Payload travels alongside the command so the label survives the world hop.
+    expect(calls[1].args).toEqual([COMMANDS.PING, {}])
+  })
+
+  it('runOnTab forwards a command payload', async () => {
+    /** @type {object[]} */
+    const calls = []
+    const scripting = {
+      executeScript: async (opts) => {
+        calls.push(opts)
+        if (opts.files) return [{ result: null }]
+        return [{ result: { ok: true, command: opts.args[0], label: opts.args[1].label } }]
+      },
+    }
+
+    const result = await runOnTab({
+      scripting,
+      tabId: 3,
+      command: COMMANDS.START_NAVIGATION,
+      payload: { label: '/admin/threads' },
+    })
+    expect(result.label).toBe('/admin/threads')
+    expect(calls[1].args).toEqual([COMMANDS.START_NAVIGATION, { label: '/admin/threads' }])
   })
 })
 
@@ -95,6 +118,38 @@ describe('page runCommand', () => {
     expect(stopped.ok).toBe(true)
     expect(stopped.status?.hasResult).toBe(true)
     expect(runCommand('unknown').ok).toBe(false)
+  })
+
+  it('captures a labelled SPA navigation segment', () => {
+    mock = installPerformanceMock({ resource: [sampleResourceEntry()] })
+    boot()
+
+    expect(runCommand(COMMANDS.START).ok).toBe(true)
+    // A segment cannot be closed before it is opened.
+    expect(runCommand(COMMANDS.STOP_NAVIGATION).ok).toBe(false)
+
+    const started = runCommand(COMMANDS.START_NAVIGATION, { label: '/admin/users' })
+    expect(started.ok).toBe(true)
+    expect(started.status?.navigationOpen).toBe(true)
+    // Only one segment may be open at a time.
+    expect(runCommand(COMMANDS.START_NAVIGATION, { label: '/admin/roles' }).ok).toBe(false)
+
+    const stopped = runCommand(COMMANDS.STOP_NAVIGATION)
+    expect(stopped.ok).toBe(true)
+    expect(stopped.label).toBe('/admin/users')
+    expect(typeof stopped.durationMs).toBe('number')
+    expect(stopped.status?.navigationOpen).toBe(false)
+
+    const result = runCommand(COMMANDS.STOP)
+    expect(result.status?.navigationCount).toBe(1)
+  })
+
+  it('rejects SPA navigation commands outside an active session', () => {
+    mock = installPerformanceMock({ resource: [sampleResourceEntry()] })
+    boot()
+    const started = runCommand(COMMANDS.START_NAVIGATION, { label: '/admin' })
+    expect(started.ok).toBe(false)
+    expect(started.error).toMatch(/has not been started/i)
   })
 
   it('boot() does not clobber an already-injected controller', () => {

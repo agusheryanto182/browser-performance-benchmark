@@ -119,7 +119,10 @@ describe('compare()', () => {
 
     const diff = compare(before, after, { comparedAt: '2026-07-24T12:00:00.000Z' })
     expect(diff.resources.added).toEqual(['https://example.test/api/new'])
-    expect(diff.resources.removed).toEqual(['https://example.test/static/app.css'])
+    expect(diff.resources.removed).toEqual([
+      'https://example.test/static/app.css',
+      'https://example.test/static/missing.png',
+    ])
     expect(diff.resources.changed.some((c) => c.name.includes('app.js'))).toBe(true)
   })
 

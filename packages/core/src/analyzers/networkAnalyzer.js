@@ -128,6 +128,17 @@ function toApiSummary(resource, kind) {
 }
 
 /**
+ * Best-effort byte size for ranking, preferring transfer over body sizes.
+ * Returns 0 when Resource Timing exposed nothing (opaque cross-origin).
+ *
+ * @param {import('../schema/types.js').NetworkApiSummary} api
+ * @returns {number}
+ */
+function sizeRank(api) {
+  return api.transferSize || api.encodedBodySize || api.decodedBodySize
+}
+
+/**
  * Analyze API-oriented network activity from normalized resources.
  * Pure function — safe in Node and browsers.
  *
@@ -158,17 +169,22 @@ export function analyzeNetwork(resources) {
   let slowest = null
   /** @type {import('../schema/types.js').NetworkApiSummary|null} */
   let largest = null
+  let unknownSizeCount = 0
 
   for (const api of apis) {
     if (!slowest || api.duration > slowest.duration) {
       slowest = api
     }
 
-    const size = api.transferSize || api.encodedBodySize || api.decodedBodySize
-    const largestSize = largest
-      ? largest.transferSize || largest.encodedBodySize || largest.decodedBodySize
-      : -1
-    if (size > largestSize) {
+    const size = sizeRank(api)
+    if (size === 0) {
+      // Cross-origin responses without Timing-Allow-Origin report 0 bytes. Their size is
+      // unknown, not zero — never let one win `largest` on a tie of unmeasurable values.
+      unknownSizeCount += 1
+      continue
+    }
+
+    if (!largest || size > sizeRank(largest)) {
       largest = api
     }
   }
@@ -188,5 +204,6 @@ export function analyzeNetwork(resources) {
     largest,
     statusCounts,
     unknownStatusCount: statusCounts.unknown || 0,
+    unknownSizeCount,
   }
 }

@@ -8,14 +8,18 @@
 
 | Field | Value |
 | --- | --- |
-| Schema | 1.4.0 |
+| Schema | 1.5.0 |
 | Created | 2026-07-24T10:00:00.000Z |
 | Duration (ms) | 1250 |
 | URL | `https://example.test/app` |
 | Title | Fixture App |
 | User agent | `FixtureAgent/1.0` |
-| Resources | 3 |
+| Resources | 4 |
 | SPA navigations | 1 |
+
+Recording window: 150 ms → 1400 ms (page time origin).
+
+3 resource(s) started inside the window; 1 were already buffered before it and 0 started after it.
 
 ### Warnings
 
@@ -72,8 +76,8 @@
 | Memory | 0 |
 | Disk | 0 |
 | Network | 3 |
-| Unknown | 0 |
-| Total | 3 |
+| Unknown | 1 |
+| Total | 4 |
 
 > Best-effort from Resource Timing (deliveryType / transferSize / duration). Cross-origin without Timing-Allow-Origin often yields unknown.
 
@@ -85,12 +89,22 @@
 | brotli | 0 |
 | deflate | 0 |
 | none | 0 |
-| unknown | 3 |
-| Total | 3 |
+| unknown | 4 |
+| Total | 4 |
 
 Encoded total: 58300 · Decoded total: 149000
 
 > Best-effort: prefer contentEncoding when present; else compare encoded vs decoded body sizes. Size-only compression kind cannot distinguish gzip vs brotli.
+
+## HTTP Errors
+
+**1 failed response(s)** — 0 API-like, 1 other resource(s).
+
+| Status | Kind | Resource |
+| ---: | --- | --- |
+| 404 | img | `https://example.test/static/missing.png` |
+
+> Note: 2 of 4 resource(s) expose no HTTP status (opaque cross-origin) and cannot be checked for failure.
 
 ## SPA Navigations
 

@@ -46,6 +46,18 @@ export function formatMetaHtml(result) {
       row('User agent', meta.userAgent),
       row('Resources', Array.isArray(result.resources) ? result.resources.length : 0),
       row('SPA navigations', Array.isArray(result.navigations) ? result.navigations.length : 0),
+      ...(meta.recording
+        ? [
+            row(
+              'Recording window',
+              `${Math.round(meta.recording.startTime)} ms → ${Math.round(meta.recording.endTime)} ms (page time origin)`,
+            ),
+            row(
+              'Resources in window',
+              `${meta.recording.resourcesInside} inside · ${meta.recording.resourcesBefore} buffered before · ${meta.recording.resourcesAfter} after`,
+            ),
+          ]
+        : []),
     ].join('')}</table>${warningBlock}`,
   )
 }
@@ -124,11 +136,18 @@ export function formatNetworkHtml(network) {
     return section('Network (API-like)', '<p class="muted">No network analysis available.</p>')
   }
   const n = network
+  const unknownSizeCount = n.unknownSizeCount || 0
+  const allSizesUnknown = n.count > 0 && unknownSizeCount === n.count
   const slowest = n.slowest
     ? `<p><strong>Slowest:</strong> ${escapeHtml(n.slowest.name)} (${escapeHtml(n.slowest.kind)}, ${n.slowest.duration} ms)</p>`
     : '<p class="muted">No API-like requests detected.</p>'
   const largest = n.largest
     ? `<p><strong>Largest:</strong> ${escapeHtml(n.largest.name)} (transfer ${n.largest.transferSize})</p>`
+    : n.count > 0
+      ? '<p class="muted">Largest response unavailable: no API request reported a measurable size.</p>'
+      : ''
+  const unknownSizeNote = unknownSizeCount
+    ? `<p class="muted">Note: ${unknownSizeCount} of ${n.count} API response(s) reported 0 bytes — size unknown, not empty (cross-origin without Timing-Allow-Origin).</p>`
     : ''
 
   return section(
@@ -139,10 +158,11 @@ export function formatNetworkHtml(network) {
       row('XHR', n.xhrCount),
       row('Other', n.otherCount),
       row('Total duration (ms)', n.totals.duration),
-      row('Total transfer', n.totals.transferSize),
+      row('Total transfer', allSizesUnknown ? 'unknown' : n.totals.transferSize),
     ].join('')}</table>
 ${slowest}
-${largest}`,
+${largest}
+${unknownSizeNote}`,
   )
 }
 
@@ -188,6 +208,40 @@ export function formatCompressionHtml(compression) {
     ].join('')}</table>
 <p>Encoded total: ${c.encodedBodySizeTotal} · Decoded total: ${c.decodedBodySizeTotal}</p>
 <p class="note">${escapeHtml(c.heuristic)}</p>`,
+  )
+}
+
+/**
+ * @param {import('../schema/types.js').HttpErrorAnalysis|undefined} httpErrors
+ * @returns {string}
+ */
+export function formatHttpErrorsHtml(httpErrors) {
+  if (!httpErrors || !Array.isArray(httpErrors.items)) {
+    return section('HTTP Errors', '<p class="muted">No HTTP error analysis available.</p>')
+  }
+
+  const opaqueNote = httpErrors.opaqueCount
+    ? `<p class="note">Note: ${httpErrors.opaqueCount} of ${httpErrors.total} resource(s) expose no HTTP status (opaque cross-origin) and cannot be checked for failure.</p>`
+    : ''
+
+  if (httpErrors.count === 0) {
+    return section(
+      'HTTP Errors',
+      `<p class="muted">No failed responses detected (HTTP status &gt;= 400).</p>${opaqueNote}`,
+    )
+  }
+
+  const rows = httpErrors.items
+    .map((item) => {
+      const kind = item.kind || item.initiatorType || 'resource'
+      return `<tr><td>${item.responseStatus}</td><td>${escapeHtml(kind)}</td><td>${escapeHtml(item.name)}</td></tr>`
+    })
+    .join('')
+
+  return section(
+    'HTTP Errors',
+    `<p><strong>${httpErrors.count} failed response(s)</strong> — ${httpErrors.apiCount} API-like, ${httpErrors.resourceCount} other resource(s).</p>
+<table><thead><tr><th>Status</th><th>Kind</th><th>Resource</th></tr></thead><tbody>${rows}</tbody></table>${opaqueNote}`,
   )
 }
 

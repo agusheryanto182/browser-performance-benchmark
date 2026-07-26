@@ -7,6 +7,7 @@ import { formatBundlesMarkdownSnippet } from '../analyzers/formatBundlesMarkdown
 import { formatNetworkMarkdownSnippet } from '../analyzers/formatNetworkMarkdown.js'
 import { formatCacheMarkdownSnippet } from '../analyzers/formatCacheMarkdown.js'
 import { formatCompressionMarkdownSnippet } from '../analyzers/formatCompressionMarkdown.js'
+import { formatHttpErrorsMarkdownSnippet } from '../analyzers/formatHttpErrorsMarkdown.js'
 import { escapeMarkdownText, sanitizeMarkdownCode } from './escapeMarkdown.js'
 
 /**
@@ -49,6 +50,16 @@ export function formatMetaMarkdown(result) {
     '',
   ]
 
+  const recording = meta.recording
+  if (recording) {
+    lines.push(
+      `Recording window: ${formatMs(recording.startTime)} → ${formatMs(recording.endTime)} (page time origin).`,
+      '',
+      `${recording.resourcesInside} resource(s) started inside the window; ${recording.resourcesBefore} were already buffered before it and ${recording.resourcesAfter} started after it.`,
+      '',
+    )
+  }
+
   if (warnings.length > 0) {
     lines.push('### Warnings', '')
     for (const warning of warnings) {
@@ -58,6 +69,16 @@ export function formatMetaMarkdown(result) {
   }
 
   return lines.join('\n')
+}
+
+/**
+ * Round a millisecond timestamp for display without pretending to sub-ms accuracy.
+ *
+ * @param {number} value
+ * @returns {string}
+ */
+function formatMs(value) {
+  return `${Math.round(typeof value === 'number' && Number.isFinite(value) ? value : 0)} ms`
 }
 
 /**
@@ -193,6 +214,7 @@ export function buildMarkdownBody(result, options) {
     formatNetworkMarkdownSnippet(result.network),
     formatCacheMarkdownSnippet(result.cache),
     formatCompressionMarkdownSnippet(result.compression),
+    formatHttpErrorsMarkdownSnippet(result.httpErrors),
   ]
 
   if (options.includeNavigations) {

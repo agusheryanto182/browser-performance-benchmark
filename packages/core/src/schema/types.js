@@ -2,6 +2,14 @@
  * JSDoc typedefs for result documents.
  * Kept as a types-only module (no runtime exports required).
  *
+ * @typedef {object} RecordingWindow
+ * @property {number} startTime `performance.now()` when start() ran (document time origin).
+ * @property {number} endTime `performance.now()` when stop() ran (document time origin).
+ * @property {number} durationMs endTime - startTime.
+ * @property {number} resourcesBefore Resources already buffered before the window opened.
+ * @property {number} resourcesInside Resources that started within the window.
+ * @property {number} resourcesAfter Resources that started after the window closed.
+ *
  * @typedef {object} BenchmarkMeta
  * @property {string} createdAt ISO timestamp when stop() produced the snapshot.
  * @property {number} durationMs Elapsed collection time in milliseconds.
@@ -9,6 +17,7 @@
  * @property {string} [userAgent]
  * @property {string} [url]
  * @property {string} [title]
+ * @property {RecordingWindow} [recording] Present when performance.now() drove the clock.
  *
  * @typedef {object} NavigationTimingSummary
  * @property {number|null} startTime
@@ -113,6 +122,23 @@
  * @property {NetworkApiSummary|null} largest
  * @property {Record<string, number>} statusCounts
  * @property {number} unknownStatusCount
+ * @property {number} unknownSizeCount API responses whose sizes are all 0 (size unknown).
+ *
+ * @typedef {object} HttpErrorEntry
+ * @property {string} name
+ * @property {string} initiatorType
+ * @property {number} responseStatus
+ * @property {'fetch'|'xhr'|'other'|null} kind Null when the resource is not API-like.
+ * @property {number} startTime
+ *
+ * @typedef {object} HttpErrorAnalysis
+ * @property {number} count Failed responses (status >= 400) across all resources.
+ * @property {number} apiCount Failed responses classified as API-like.
+ * @property {number} resourceCount Failed responses that are static resources.
+ * @property {number} opaqueCount Resources exposing no HTTP status (cannot be checked).
+ * @property {number} total Resources inspected.
+ * @property {Record<string, number>} statusCounts
+ * @property {HttpErrorEntry[]} items
  *
  * @typedef {object} NavigationSegmentResult
  * @property {string} label
@@ -124,6 +150,7 @@
  * @property {NetworkAnalysis} network
  * @property {CacheAnalysis} cache
  * @property {CompressionAnalysis} compression
+ * @property {HttpErrorAnalysis} httpErrors
  * @property {string[]} warnings
  *
  * @typedef {object} BenchmarkResult
@@ -136,6 +163,7 @@
  * @property {NetworkAnalysis} network
  * @property {CacheAnalysis} cache
  * @property {CompressionAnalysis} compression
+ * @property {HttpErrorAnalysis} httpErrors
  * @property {NavigationSegmentResult[]} navigations
  */
 

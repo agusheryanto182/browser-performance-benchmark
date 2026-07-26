@@ -10,6 +10,7 @@ import {
   formatBundlesHtml,
   formatCacheHtml,
   formatCompressionHtml,
+  formatHttpErrorsHtml,
   formatMetaHtml,
   formatNavigationHtml,
   formatNavigationsHtml,
@@ -49,6 +50,7 @@ function buildHtmlBody(result, opts) {
     formatNetworkHtml(result.network),
     formatCacheHtml(result.cache),
     formatCompressionHtml(result.compression),
+    formatHttpErrorsHtml(result.httpErrors),
   ]
 
   if (opts.includeNavigations) {

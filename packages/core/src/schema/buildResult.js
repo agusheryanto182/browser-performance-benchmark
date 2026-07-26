@@ -3,9 +3,10 @@ import { analyzeBundles } from '../analyzers/bundleAnalyzer.js'
 import { analyzeNetwork } from '../analyzers/networkAnalyzer.js'
 import { analyzeCache } from '../analyzers/cacheAnalyzer.js'
 import { analyzeCompression } from '../analyzers/compressionAnalyzer.js'
+import { analyzeHttpErrors } from '../analyzers/httpErrorAnalyzer.js'
 
 /**
- * Build a BenchmarkResult snapshot (schema 1.4.0+).
+ * Build a BenchmarkResult snapshot (schema 1.5.0+).
  *
  * @param {object} params
  * @param {import('./types.js').BenchmarkMeta} params.meta
@@ -16,6 +17,7 @@ import { analyzeCompression } from '../analyzers/compressionAnalyzer.js'
  * @param {import('./types.js').NetworkAnalysis|null} [params.network]
  * @param {import('./types.js').CacheAnalysis|null} [params.cache]
  * @param {import('./types.js').CompressionAnalysis|null} [params.compression]
+ * @param {import('./types.js').HttpErrorAnalysis|null} [params.httpErrors]
  * @param {import('./types.js').NavigationSegmentResult[]} [params.navigations]
  * @returns {import('./types.js').BenchmarkResult}
  */
@@ -28,6 +30,7 @@ export function buildBenchmarkResult({
   network = null,
   cache = null,
   compression = null,
+  httpErrors = null,
   navigations = [],
 }) {
   const resourceList = [...resources]
@@ -45,6 +48,7 @@ export function buildBenchmarkResult({
     network: network || analyzeNetwork(resourceList),
     cache: cache || analyzeCache(resourceList),
     compression: compression || analyzeCompression(resourceList),
+    httpErrors: httpErrors || analyzeHttpErrors(resourceList),
     navigations: [...navigations],
   }
 
@@ -56,6 +60,9 @@ export function buildBenchmarkResult({
   }
   if (meta.title !== undefined) {
     result.meta.title = meta.title
+  }
+  if (meta.recording !== undefined && meta.recording !== null) {
+    result.meta.recording = { ...meta.recording }
   }
 
   if (navigation) {

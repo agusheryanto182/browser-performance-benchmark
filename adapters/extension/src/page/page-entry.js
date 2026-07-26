@@ -26,18 +26,21 @@ function getBenchmark() {
 /**
  * Serializable status for the popup UI.
  *
- * @returns {{ state: string, hasResult: boolean, resourceCount: number, schemaVersion: string|null, version: string, phase: number }}
+ * @returns {{ state: string, hasResult: boolean, resourceCount: number, schemaVersion: string|null, version: string, phase: number, navigationCount: number, navigationOpen: boolean }}
  */
 function getStatus() {
   const bench = getBenchmark()
   const result = bench.getLastResult()
+  const state = bench.getState()
   return {
-    state: bench.getState(),
+    state,
     hasResult: Boolean(result),
     resourceCount: result?.resources?.length ?? 0,
     schemaVersion: result?.schemaVersion ?? null,
     version: VERSION,
     phase: PHASE,
+    navigationCount: result?.navigations?.length ?? 0,
+    navigationOpen: state === 'navigationCollecting',
   }
 }
 
@@ -45,9 +48,10 @@ function getStatus() {
  * Run a named command and return a JSON-serializable payload.
  *
  * @param {string} command
- * @returns {{ ok: boolean, command: string, status?: ReturnType<typeof getStatus>, error?: string, schemaVersion?: string }}
+ * @param {{ label?: string }} [payload] Extra arguments (SPA navigation label).
+ * @returns {{ ok: boolean, command: string, status?: ReturnType<typeof getStatus>, error?: string, schemaVersion?: string, label?: string, durationMs?: number }}
  */
-export function runCommand(command) {
+export function runCommand(command, payload = {}) {
   try {
     switch (command) {
       case COMMANDS.PING:
@@ -64,6 +68,19 @@ export function runCommand(command) {
           command,
           status: getStatus(),
           schemaVersion: result.schemaVersion,
+        }
+      }
+      case COMMANDS.START_NAVIGATION:
+        getBenchmark().startNavigation(typeof payload.label === 'string' ? payload.label : '')
+        return { ok: true, command, status: getStatus() }
+      case COMMANDS.STOP_NAVIGATION: {
+        const segment = getBenchmark().stopNavigation()
+        return {
+          ok: true,
+          command,
+          status: getStatus(),
+          label: segment.label,
+          durationMs: segment.durationMs,
         }
       }
       case COMMANDS.DOWNLOAD_JSON:

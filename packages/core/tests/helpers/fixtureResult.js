@@ -6,7 +6,7 @@
  */
 export function createFixtureResult() {
   return {
-    schemaVersion: '1.4.0',
+    schemaVersion: '1.5.0',
     meta: {
       createdAt: '2026-07-24T10:00:00.000Z',
       durationMs: 1250,
@@ -14,6 +14,14 @@ export function createFixtureResult() {
       userAgent: 'FixtureAgent/1.0',
       url: 'https://example.test/app',
       title: 'Fixture App',
+      recording: {
+        startTime: 150,
+        endTime: 1400,
+        durationMs: 1250,
+        resourcesBefore: 1,
+        resourcesInside: 3,
+        resourcesAfter: 0,
+      },
     },
     navigation: {
       startTime: 0,
@@ -81,6 +89,19 @@ export function createFixtureResult() {
         responseEnd: 350,
         responseStatus: 200,
       },
+      {
+        // Broken static asset: not API-like, so only the HTTP Errors section can surface it.
+        name: 'https://example.test/static/missing.png',
+        initiatorType: 'img',
+        startTime: 300,
+        duration: 15,
+        transferSize: 0,
+        encodedBodySize: 0,
+        decodedBodySize: 0,
+        fetchStart: 300,
+        responseEnd: 315,
+        responseStatus: 404,
+      },
     ],
     bundles: {
       js: { count: 1, transferSize: 50000, encodedBodySize: 48000, decodedBodySize: 120000 },
@@ -131,20 +152,38 @@ export function createFixtureResult() {
       },
       statusCounts: { 200: 1 },
       unknownStatusCount: 0,
+      unknownSizeCount: 0,
     },
     cache: {
-      counts: { memory: 0, disk: 0, network: 3, unknown: 0 },
-      total: 3,
+      counts: { memory: 0, disk: 0, network: 3, unknown: 1 },
+      total: 4,
       heuristic:
         'Best-effort from Resource Timing (deliveryType / transferSize / duration). Cross-origin without Timing-Allow-Origin often yields unknown.',
     },
     compression: {
-      counts: { gzip: 0, brotli: 0, deflate: 0, none: 0, unknown: 3 },
-      total: 3,
+      counts: { gzip: 0, brotli: 0, deflate: 0, none: 0, unknown: 4 },
+      total: 4,
       encodedBodySizeTotal: 58300,
       decodedBodySizeTotal: 149000,
       heuristic:
         'Best-effort: prefer contentEncoding when present; else compare encoded vs decoded body sizes. Size-only compression kind cannot distinguish gzip vs brotli.',
+    },
+    httpErrors: {
+      count: 1,
+      apiCount: 0,
+      resourceCount: 1,
+      opaqueCount: 2,
+      total: 4,
+      statusCounts: { 404: 1 },
+      items: [
+        {
+          name: 'https://example.test/static/missing.png',
+          initiatorType: 'img',
+          responseStatus: 404,
+          kind: null,
+          startTime: 300,
+        },
+      ],
     },
     navigations: [
       {
@@ -203,6 +242,7 @@ export function createFixtureResult() {
           },
           statusCounts: {},
           unknownStatusCount: 1,
+          unknownSizeCount: 0,
         },
         cache: {
           counts: { memory: 0, disk: 0, network: 1, unknown: 0 },
@@ -215,6 +255,15 @@ export function createFixtureResult() {
           encodedBodySizeTotal: 900,
           decodedBodySizeTotal: 2000,
           heuristic: 'Best-effort compression detection.',
+        },
+        httpErrors: {
+          count: 0,
+          apiCount: 0,
+          resourceCount: 0,
+          opaqueCount: 1,
+          total: 1,
+          statusCounts: {},
+          items: [],
         },
         warnings: [],
       },
