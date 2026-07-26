@@ -64,7 +64,19 @@ export async function collectBenchmarkOnPage(page, options = {}) {
     await page.waitForTimeout(settleMs)
   }
 
-  const stopped = await page.evaluate(() => window.__BPB_RUNNER__.stop())
+  let stopped
+  try {
+    stopped = await page.evaluate(() => window.__BPB_RUNNER__?.stop())
+  } catch (error) {
+    // A full-document navigation during the settle window destroys the injected
+    // runner; surface a clear cause instead of a raw "undefined" TypeError.
+    throw new Error(
+      `Failed to stop benchmark in page — the page likely navigated during collection: ${
+        error instanceof Error ? error.message : String(error)
+      }`,
+      { cause: error },
+    )
+  }
   if (!stopped?.ok || !stopped.result) {
     throw new Error(stopped?.error || 'Failed to stop benchmark in page.')
   }

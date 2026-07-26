@@ -7,6 +7,7 @@ import { formatBundlesMarkdownSnippet } from '../analyzers/formatBundlesMarkdown
 import { formatNetworkMarkdownSnippet } from '../analyzers/formatNetworkMarkdown.js'
 import { formatCacheMarkdownSnippet } from '../analyzers/formatCacheMarkdown.js'
 import { formatCompressionMarkdownSnippet } from '../analyzers/formatCompressionMarkdown.js'
+import { escapeMarkdownText, sanitizeMarkdownCode } from './escapeMarkdown.js'
 
 /**
  * Build the report title line.
@@ -40,9 +41,9 @@ export function formatMetaMarkdown(result) {
     `| Schema | ${result.schemaVersion ?? '_unknown_'} |`,
     `| Created | ${meta.createdAt ?? '_n/a_'} |`,
     `| Duration (ms) | ${meta.durationMs ?? '_n/a_'} |`,
-    `| URL | ${meta.url ? `\`${meta.url}\`` : '_n/a_'} |`,
-    `| Title | ${meta.title ?? '_n/a_'} |`,
-    `| User agent | ${meta.userAgent ? `\`${meta.userAgent}\`` : '_n/a_'} |`,
+    `| URL | ${meta.url ? `\`${sanitizeMarkdownCode(meta.url)}\`` : '_n/a_'} |`,
+    `| Title | ${meta.title == null ? '_n/a_' : escapeMarkdownText(meta.title)} |`,
+    `| User agent | ${meta.userAgent ? `\`${sanitizeMarkdownCode(meta.userAgent)}\`` : '_n/a_'} |`,
     `| Resources | ${Array.isArray(result.resources) ? result.resources.length : 0} |`,
     `| SPA navigations | ${Array.isArray(result.navigations) ? result.navigations.length : 0} |`,
     '',
@@ -51,7 +52,7 @@ export function formatMetaMarkdown(result) {
   if (warnings.length > 0) {
     lines.push('### Warnings', '')
     for (const warning of warnings) {
-      lines.push(`- ${warning}`)
+      lines.push(`- ${escapeMarkdownText(warning)}`)
     }
     lines.push('')
   }
@@ -135,7 +136,7 @@ export function formatResourcesMarkdown(resources, maxResources) {
     const name = entry.name || ''
     const short = name.length > 80 ? `${name.slice(0, 77)}...` : name
     lines.push(
-      `| ${index + 1} | \`${short}\` | ${entry.initiatorType ?? ''} | ${entry.duration ?? 0} | ${entry.transferSize ?? 0} |`,
+      `| ${index + 1} | \`${sanitizeMarkdownCode(short)}\` | ${escapeMarkdownText(entry.initiatorType ?? '')} | ${entry.duration ?? 0} | ${entry.transferSize ?? 0} |`,
     )
   })
 
@@ -169,7 +170,7 @@ export function formatNavigationsMarkdown(navigations) {
   for (const segment of list) {
     const label = segment.label || '(unlabeled)'
     const resourceCount = Array.isArray(segment.resources) ? segment.resources.length : 0
-    lines.push(`| ${label} | ${segment.durationMs ?? 0} | ${resourceCount} |`)
+    lines.push(`| ${escapeMarkdownText(label)} | ${segment.durationMs ?? 0} | ${resourceCount} |`)
   }
 
   lines.push('')

@@ -60,7 +60,7 @@ npm run bpb -- compare --before before.json --after after.json --out diff.md
 
 - Zero runtime deps: `adapters/cli/src/parseArgs.js` is a hand-rolled parser supporting `--flag value` and `--flag=value`. Read flags only through `flagString` / `flagBool` so defaults stay in one place.
 - `bpb run` needs `npm run build` (page-runner IIFE) and `npx playwright install chromium`.
-- `compare` defaults to `--fail-on-regression true` — exit code is the CI signal. Preserve non-zero exits on regression and on usage errors.
+- `compare` is opt-in on failure: `--fail-on-regression` defaults to `false`, so a plain `compare` writes the report and exits `0`. Pass the flag (as the GitHub Action does) to make a regression exit non-zero. Preserve non-zero exits on usage errors regardless.
 
 ## Playwright helper (Phase 11)
 

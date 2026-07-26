@@ -1,3 +1,5 @@
+import { sanitizeMarkdownCode } from '../reporters/escapeMarkdown.js'
+
 /**
  * Markdown snippet for the bundles section.
  * Not a full report generator (Phase 7) — a reusable hook for future reporters.
@@ -6,7 +8,7 @@
  * @returns {string}
  */
 export function formatBundlesMarkdownSnippet(bundles) {
-  if (!bundles) {
+  if (!bundles || !bundles.js || !bundles.css || !bundles.totals) {
     return '## Bundles\n\n_No bundle analysis available._\n'
   }
 
@@ -23,7 +25,7 @@ export function formatBundlesMarkdownSnippet(bundles) {
 
   if (bundles.largest) {
     lines.push(
-      `**Largest:** \`${bundles.largest.name}\` (${bundles.largest.kind}, transfer ${bundles.largest.transferSize})`,
+      `**Largest:** \`${sanitizeMarkdownCode(bundles.largest.name)}\` (${bundles.largest.kind}, transfer ${bundles.largest.transferSize})`,
       '',
     )
   } else {
