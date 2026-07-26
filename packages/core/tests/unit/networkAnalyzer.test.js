@@ -122,6 +122,17 @@ describe('analyzeNetwork', () => {
     expect(empty.largest).toBeNull()
     expect(analyzeNetwork(/** @type {any} */ (null)).count).toBe(0)
   })
+
+  it('treats opaque cross-origin status 0 as unknown, not "0"', () => {
+    const analysis = analyzeNetwork([
+      resource({ name: 'https://cdn.other/api/opaque', responseStatus: 0 }),
+      resource({ name: 'https://example.test/api/ok', responseStatus: 200 }),
+    ])
+    expect(analysis.statusCounts['0']).toBeUndefined()
+    expect(analysis.statusCounts.unknown).toBe(1)
+    expect(analysis.statusCounts['200']).toBe(1)
+    expect(analysis.unknownStatusCount).toBe(1)
+  })
 })
 
 describe('formatNetworkMarkdownSnippet', () => {

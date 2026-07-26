@@ -30,4 +30,5 @@ node adapters/cli/bin/bpb.mjs compare \
   --fail-on-regression
 ```
 
-Exit code `1` when `--fail-on-regression` and regressions exist.
+`--fail-on-regression` is opt-in: without it, `compare` writes the report and exits `0`.
+Pass it (as above) to make the CLI exit `1` when regressions exist — useful in CI.

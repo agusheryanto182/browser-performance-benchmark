@@ -1,7 +1,8 @@
 /**
  * Public entry point for the browser-performance-benchmark core package.
  *
- * Phase 8 adds before/after comparison (`compare`) and comparison Markdown reports.
+ * Phase 11 ships the CLI, Playwright helper, and GitHub Action alongside the core
+ * engine, analyzers, SPA navigation, cache/compression, reporters, and comparison.
  *
  * @module browser-performance-benchmark
  */

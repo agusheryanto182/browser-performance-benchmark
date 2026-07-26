@@ -18,8 +18,8 @@ npm run build
 ## CLI compare smoke (no browser)
 
 ```bash
-# Produce two fixtures then:
-npm run bpb -- compare --before before.json --after after.json --out /tmp/diff.md --fail-on-regression false
+# Produce two fixtures then (compare exits 0 by default — omit --fail-on-regression):
+npm run bpb -- compare --before before.json --after after.json --out /tmp/diff.md
 ```
 
 ## CLI run smoke (needs Chromium)

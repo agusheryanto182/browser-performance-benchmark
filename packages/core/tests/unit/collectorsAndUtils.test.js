@@ -129,6 +129,29 @@ describe('resource buffer cap', () => {
     expect(result.resources[0].name).toContain('file-2.js')
     expect(result.resources[2].name).toContain('file-4.js')
   })
+
+  it('caps and dedups correctly when query redaction rewrites names', () => {
+    // Each entry is ingested multiple times (start buffer read + observer + stop
+    // re-flush); dedup and eviction must agree on the redacted key, so no
+    // duplicates survive and the buffer stays capped.
+    const resources = Array.from({ length: 5 }, (_, i) =>
+      sampleResourceEntry({
+        name: `https://example.test/api/item?token=secret-${i}`,
+        startTime: i,
+      }),
+    )
+
+    mock = installPerformanceMock({ resource: resources })
+    const bench = createBenchmark({ resourceBufferSize: 3, redactQueryParams: true })
+    bench.start()
+    const result = bench.stop()
+
+    expect(result.resources).toHaveLength(3)
+    for (const r of result.resources) {
+      expect(r.name).not.toContain('token=')
+      expect(r.name).toBe('https://example.test/api/item')
+    }
+  })
 })
 
 describe('missing PerformanceObserver', () => {

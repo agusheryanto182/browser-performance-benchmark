@@ -44,7 +44,8 @@ runs:
     - name: Compare benchmark results
       id: compare
       shell: bash
-      working-directory: ${{ github.action_path }}/../..
+      # Run from the consumer's workspace so relative `before`/`after` paths resolve
+      # there; the CLI itself is referenced by an absolute path via $BPB_CLI.
       env:
         BEFORE: ${{ inputs.before }}
         AFTER: ${{ inputs.after }}
@@ -53,9 +54,15 @@ runs:
         FAIL: ${{ inputs.fail-on-regression }}
         PCT: ${{ inputs.percent-threshold }}
         ABS: ${{ inputs.absolute-threshold }}
+        BPB_CLI: ${{ github.action_path }}/../cli/bin/bpb.mjs
       run: |
         set -euo pipefail
-        node adapters/cli/bin/bpb.mjs compare \
+
+        # Do not let a non-zero exit (regression + fail-on-regression) abort the
+        # step before we emit outputs and the job summary. Capture the CLI's exit
+        # code from PIPESTATUS, then re-raise it at the very end.
+        set +e
+        node "$BPB_CLI" compare \
           --before "$BEFORE" \
           --after "$AFTER" \
           --out "$OUT_MD" \
@@ -64,14 +71,17 @@ runs:
           --absolute-threshold "$ABS" \
           --fail-on-regression "$FAIL" \
           | tee /tmp/bpb-compare-stdout.txt
+        rc=${PIPESTATUS[0]}
+        set -e
 
-        # Parse summary line written by CLI
+        # Parse summary line: "Regressions=N improvements=M hasRegressions=bool".
         if grep -q 'hasRegressions=true' /tmp/bpb-compare-stdout.txt; then
           echo "has-regressions=true" >> "$GITHUB_OUTPUT"
         else
           echo "has-regressions=false" >> "$GITHUB_OUTPUT"
         fi
-        count=$(sed -n 's/.*Regressions=\([0-9]*\).*/\1/p' /tmp/bpb-compare-stdout.txt | head -n1)
+        # Anchor at line start so the greedy match does not land on `hasRegressions=`.
+        count=$(sed -n 's/^Regressions=\([0-9]*\).*/\1/p' /tmp/bpb-compare-stdout.txt | head -n1)
         echo "regression-count=${count:-0}" >> "$GITHUB_OUTPUT"
 
         if [[ -f "$OUT_MD" ]]; then
@@ -81,3 +91,5 @@ runs:
             cat "$OUT_MD"
           } >> "$GITHUB_STEP_SUMMARY"
         fi
+
+        exit "$rc"
