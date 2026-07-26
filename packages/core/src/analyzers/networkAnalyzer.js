@@ -118,7 +118,12 @@ function toApiSummary(resource, kind) {
     transferSize: readSize(resource.transferSize),
     encodedBodySize: readSize(resource.encodedBodySize),
     decodedBodySize: readSize(resource.decodedBodySize),
-    responseStatus: typeof resource.responseStatus === 'number' ? resource.responseStatus : null,
+    // Opaque cross-origin responses report responseStatus 0 (no Timing-Allow-Origin);
+    // treat 0/negatives as unavailable so they bucket under `unknown`, not `"0"`.
+    responseStatus:
+      typeof resource.responseStatus === 'number' && resource.responseStatus > 0
+        ? resource.responseStatus
+        : null,
   }
 }
 

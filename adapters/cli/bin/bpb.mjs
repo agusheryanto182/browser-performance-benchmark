@@ -34,7 +34,16 @@ Notes:
 export async function main(argv = process.argv.slice(2)) {
   const { command, flags } = parseArgs(argv)
 
-  if (!command || command === 'help' || flags.help === true) {
+  // Accept the usual help conventions even as the first token, where parseArgs
+  // would otherwise treat `--help`/`-h` as an (unknown) command.
+  if (
+    !command ||
+    command === 'help' ||
+    command === '--help' ||
+    command === '-h' ||
+    flags.help === true ||
+    flags.h === true
+  ) {
     console.log(HELP)
     return 0
   }

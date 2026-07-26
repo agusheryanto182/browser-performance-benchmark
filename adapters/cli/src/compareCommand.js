@@ -46,7 +46,10 @@ export async function runCompareCommand(flags) {
     await writeFile(outMd, markdown, 'utf8')
   }
 
-  const failOnRegression = flagBool(flags, 'fail-on-regression', true)
+  // Opt-in: without the flag, `compare` just emits the report and exits 0. This
+  // matches the CLI help/README; CI callers (and the GitHub Action) pass it
+  // explicitly when they want a non-zero exit on regressions.
+  const failOnRegression = flagBool(flags, 'fail-on-regression', false)
   const exitCode = failOnRegression && diff.summary.hasRegressions ? 1 : 0
 
   return { exitCode, summary: diff.summary, markdown, diff }

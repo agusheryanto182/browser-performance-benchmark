@@ -60,6 +60,27 @@ describe('runCompareCommand', () => {
     expect(await readFile(outMd, 'utf8')).toContain('## Regressions')
     expect(JSON.parse(await readFile(outJson, 'utf8')).schemaVersion).toBe('1.0.0')
   })
+
+  it('is opt-in: exits 0 on regressions when --fail-on-regression is absent', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'bpb-optin-'))
+    const before = createFixtureResult()
+    const after = structuredClone(before)
+    after.paint.firstContentfulPaint = 400
+
+    const beforePath = path.join(dir, 'before.json')
+    const afterPath = path.join(dir, 'after.json')
+    await writeFile(beforePath, JSON.stringify(before))
+    await writeFile(afterPath, JSON.stringify(after))
+
+    const result = await runCompareCommand({
+      before: beforePath,
+      after: afterPath,
+      'percent-threshold': '0',
+    })
+
+    expect(result.summary.hasRegressions).toBe(true)
+    expect(result.exitCode).toBe(0)
+  })
 })
 
 describe('cli main', () => {
@@ -69,6 +90,17 @@ describe('cli main', () => {
     expect(code).toBe(0)
     expect(log.mock.calls.join('\n')).toMatch(/bpb/)
     log.mockRestore()
+  })
+
+  it('prints help for --help and -h as the first token', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(await cliMain(['--help'])).toBe(0)
+    expect(await cliMain(['-h'])).toBe(0)
+    expect(err).not.toHaveBeenCalled()
+    expect(log.mock.calls.join('\n')).toMatch(/bpb/)
+    log.mockRestore()
+    err.mockRestore()
   })
 
   it('returns 2 on unknown command', async () => {

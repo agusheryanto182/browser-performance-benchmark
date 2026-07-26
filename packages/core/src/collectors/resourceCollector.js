@@ -62,14 +62,18 @@ export function createResourceCollector(options) {
    * @param {*} entry
    */
   function pushEntry(entry) {
-    const record = /** @type {Record<string, unknown>} */ (entry)
-    const key = `${record.name}|${record.startTime}|${record.duration}|${record.transferSize}`
+    // Normalize first, then derive the dedup key from the normalized entry so the
+    // insert key and the eviction key (below) are computed from identical fields.
+    // Keying off the raw entry here would mismatch eviction when redaction rewrites
+    // `name` or when raw timing fields are missing (undefined vs the normalized 0).
+    const normalized = normalizeResourceEntry(entry, options.redactQueryParams)
+    const key = `${normalized.name}|${normalized.startTime}|${normalized.duration}|${normalized.transferSize}`
     if (seen.has(key)) {
       return
     }
     seen.add(key)
 
-    resources.push(normalizeResourceEntry(record, options.redactQueryParams))
+    resources.push(normalized)
 
     // Drop oldest when over cap.
     while (resources.length > options.resourceBufferSize) {
