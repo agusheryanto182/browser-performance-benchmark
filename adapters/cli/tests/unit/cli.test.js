@@ -58,7 +58,7 @@ describe('runCompareCommand', () => {
     expect(result.exitCode).toBe(1)
     expect(result.summary.hasRegressions).toBe(true)
     expect(await readFile(outMd, 'utf8')).toContain('## Regressions')
-    expect(JSON.parse(await readFile(outJson, 'utf8')).schemaVersion).toBe('1.0.0')
+    expect(JSON.parse(await readFile(outJson, 'utf8')).schemaVersion).toBe('1.1.0')
   })
 
   it('is opt-in: exits 0 on regressions when --fail-on-regression is absent', async () => {

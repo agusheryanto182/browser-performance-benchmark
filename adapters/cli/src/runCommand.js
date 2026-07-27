@@ -24,6 +24,7 @@ export async function runCaptureCommand(flags) {
   )
   const settleMs = Number(flagString(flags, 'settle-ms') ?? '500')
   const headless = !flagBool(flags, 'headed', false)
+  const bufferSize = Number(flagString(flags, 'resource-buffer-size') ?? '')
 
   const result = await runBenchmarkForUrl({
     url,
@@ -31,6 +32,11 @@ export async function runCaptureCommand(flags) {
     waitUntil,
     settleMs: Number.isFinite(settleMs) ? settleMs : 500,
     headless,
+    allowRedirect: flagBool(flags, 'allow-redirect', false),
+    expectUrl: flagString(flags, 'expect-url'),
+    ...(Number.isFinite(bufferSize) && bufferSize > 0
+      ? { resourceTimingBufferSize: bufferSize }
+      : {}),
   })
 
   await mkdir(path.dirname(path.resolve(outPath)), { recursive: true })

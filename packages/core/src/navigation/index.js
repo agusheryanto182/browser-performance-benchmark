@@ -2,4 +2,8 @@
  * SPA navigation helpers.
  */
 
-export { attributeResourcesInWindow, buildNavigationSegment } from './buildSegment.js'
+export {
+  attributeResourcesInWindow,
+  buildNavigationSegment,
+  rebuildNavigationSegments,
+} from './buildSegment.js'

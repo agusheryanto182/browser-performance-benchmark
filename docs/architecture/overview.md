@@ -43,6 +43,19 @@ measurable size can never be selected as a "largest" entry.
 from the pre-existing Resource Timing buffer, a result normally also contains page-load resources
 that predate the window; those are counted separately rather than folded into `meta.durationMs`.
 
+Two limits of the browser's own timeline shape the design:
+
+- **Entries appear late.** A `PerformanceResourceTiming` entry is only published once its
+  response is fully received, so a segment closed the instant its last request resolves cannot
+  see that request — typically the slowest one. `stop()` therefore re-attributes stored SPA
+  segments (`rebuildNavigationSegments`) against the final resource list; what
+  `stopNavigation()` returns live is provisional. Re-attribution never shrinks a segment: a
+  capped collector may have evicted a row the live snapshot still holds.
+- **Entries are dropped.** The browser discards resource entries once its buffer fills
+  (250 in Chrome). Nothing in-page can recover what was dropped before collection started, so
+  automation raises the buffer before the document loads; an overflow observed while collecting
+  adds a `meta.warnings` entry rather than passing as a quiet undercount.
+
 ## Related ADRs
 
 - [ADR-0001: Phase 1 defaults](../decisions/ADR-0001-phase-1-defaults.md)

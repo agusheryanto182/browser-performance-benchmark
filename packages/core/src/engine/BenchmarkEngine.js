@@ -11,7 +11,7 @@ import { analyzeCache } from '../analyzers/cacheAnalyzer.js'
 import { analyzeCompression } from '../analyzers/compressionAnalyzer.js'
 import { analyzeHttpErrors } from '../analyzers/httpErrorAnalyzer.js'
 import { analyzeWindowCoverage } from '../analyzers/windowCoverage.js'
-import { buildNavigationSegment } from '../navigation/buildSegment.js'
+import { buildNavigationSegment, rebuildNavigationSegments } from '../navigation/buildSegment.js'
 import {
   collectNavigationTiming,
   createPaintCollector,
@@ -248,7 +248,9 @@ export class BenchmarkEngine {
     const cache = analyzeCache(resources)
     const compression = analyzeCompression(resources)
     const httpErrors = analyzeHttpErrors(resources)
-    const navigations = [...this._navigations]
+    // Re-attribute segments now that late-arriving resource entries have landed; the
+    // objects returned live from stopNavigation() were provisional.
+    const navigations = rebuildNavigationSegments(this._navigations, resources)
 
     const coverage = this._sharesTimeOrigin
       ? analyzeWindowCoverage(resources, { startTime: this._startedAt, endTime: endedAt })

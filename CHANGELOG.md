@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Comparison schema `1.1.0` (additive): `navigation.responseStart` joins `COMPARE_METRICS` as
+  **TTFB**, and both the Markdown and HTML reports gained `TTFB (responseStart)` and
+  `Response end` rows. The value was already collected but never surfaced, so the one metric
+  that moves when server-side work changes could not be compared.
+- `bpb run` flags `--resource-buffer-size`, `--expect-url`, and `--allow-redirect`.
+- Playwright adapter exports `assertExpectedUrl`, `isSameTarget`, `normalizeTarget`, and
+  `DEFAULT_RESOURCE_TIMING_BUFFER_SIZE`.
+- `rebuildNavigationSegments` in `navigation/` — pure re-attribution of closed SPA segments.
 - Schema `1.5.0` (additive): `httpErrors` analysis, `network.unknownSizeCount`, and optional
   `meta.recording` window. `compare()` still accepts 1.4.0 against 1.5.0 (MAJOR unchanged).
 - `HTTP Errors` section in the Markdown, Notion, and HTML reports — surfaces failed responses
@@ -25,6 +33,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- SPA navigation segments dropped the request that finished last — usually the slowest one.
+  A `PerformanceResourceTiming` entry only reaches the timeline once its response is fully
+  received, so the synchronous snapshot in `stopNavigation()` missed anything completing in
+  the final milliseconds. Measured in Chrome: a segment of 6 requests reported 5, with the
+  400 ms request absent from the segment *and* from the whole session, while
+  `network.slowest` named a 12 ms request. `stop()` now re-attributes stored segments
+  against the final resource list. The object returned live by `stopNavigation()` is
+  provisional; `result.navigations` is authoritative.
+- `bpb run` measured whatever page the browser landed on. An expired `--storage-state`
+  redirects to a login or 404 page, and the run still produced a healthy-looking report
+  (`warnings: []`, `httpErrors.count: 0`) that reads as a large improvement against a
+  baseline of the real page. The landed URL is now checked, and an HTTP status >= 400 on the
+  main document aborts the run.
+- `bpb run` lost every resource past Chrome's default 250-entry Resource Timing buffer.
+  Measured: a page with 300 assets reported 250 resources and 126,250 bytes instead of
+  300 / 151,500 — a 17% undercount with no warning. The buffer is now raised through an init
+  script before the document loads, and an overflow during collection adds a `meta.warnings`
+  entry instead of passing silently.
 - `network.largest` no longer reports an arbitrary request whose size is unknown. All
   cross-origin API responses without `Timing-Allow-Origin` report `0` bytes, so the first one
   won the comparison and reports claimed a "largest response (transfer 0)".

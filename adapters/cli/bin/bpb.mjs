@@ -21,7 +21,21 @@ Examples:
   bpb run --url https://example.test/app --out after.json --storage-state auth.json
   bpb compare --before before.json --after after.json --out diff.md --fail-on-regression
 
+run flags:
+  --url <url>                   Page to benchmark (required)
+  --out <file>                  Output JSON (default benchmark-result.json)
+  --storage-state <file>        Playwright storageState with auth cookies
+  --wait-until <state>          load|domcontentloaded|networkidle|commit (default networkidle)
+  --settle-ms <n>               Wait between start and stop (default 500)
+  --headed                      Run with a visible browser
+  --resource-buffer-size <n>    Resource Timing entries to keep (default 5000)
+  --expect-url <url>            Expected landing URL when a redirect is intended
+  --allow-redirect              Do not fail when the page lands elsewhere
+
 Notes:
+  - \`run\` fails when the page lands on a different URL than requested — that is
+    almost always an expired --storage-state, and measuring the login/404 page
+    would silently corrupt a before/after comparison.
   - Run \`npm run build\` before \`bpb run\` (needs page-runner IIFE).
   - Install browsers: \`npx playwright install chromium\`
   - Auth guide: docs/guides/ci-authenticated.md

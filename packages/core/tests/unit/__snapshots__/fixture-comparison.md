@@ -4,12 +4,12 @@
 
 | Field | Value |
 | --- | --- |
-| Comparison schema | 1.0.0 |
+| Comparison schema | 1.1.0 |
 | Before schema | 1.5.0 |
 | After schema | 1.5.0 |
 | Regressions | 2 |
 | Improvements | 0 |
-| Unchanged | 18 |
+| Unchanged | 19 |
 | Has regressions | yes |
 | Absolute threshold | 0 |
 | Percent threshold | 0% |
@@ -19,6 +19,7 @@
 | Key | Before | After | Delta | % | Status |
 | --- | ---: | ---: | ---: | ---: | --- |
 | `meta.durationMs` | 1250 | 1250 | 0 | 0.0% | unchanged |
+| `navigation.responseStart` | 80 | 80 | 0 | 0.0% | unchanged |
 | `navigation.duration` | 1100 | 1100 | 0 | 0.0% | unchanged |
 | `navigation.domComplete` | 1000 | 1000 | 0 | 0.0% | unchanged |
 | `navigation.loadEventEnd` | 1100 | 1100 | 0 | 0.0% | unchanged |

@@ -94,6 +94,9 @@ export function formatNavigationMarkdown(navigation) {
 
   const rows = [
     ['Type', navigation.type],
+    // Time to first byte — the metric that moves when server-side work changes.
+    ['TTFB (responseStart)', navigation.responseStart],
+    ['Response end', navigation.responseEnd],
     ['Duration', navigation.duration],
     ['DOM interactive', navigation.domInteractive],
     ['DOM content loaded end', navigation.domContentLoadedEventEnd],

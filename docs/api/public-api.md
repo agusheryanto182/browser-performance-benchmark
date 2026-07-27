@@ -8,7 +8,7 @@ Phase 11 adds CLI / Playwright / GitHub Action adapters. Core APIs remain unchan
 | --------------------------- | -------- | ----------- |
 | `PHASE`                     | `number` | `11`        |
 | `SCHEMA_VERSION`            | `string` | `1.5.0`     |
-| `COMPARISON_SCHEMA_VERSION` | `string` | `1.0.0`     |
+| `COMPARISON_SCHEMA_VERSION` | `string` | `1.1.0`     |
 
 ## CLI (Phase 11)
 
@@ -18,13 +18,44 @@ npm run bpb -- run --url <url> --out after.json [--storage-state auth.json]
 npm run bpb -- compare --before before.json --after after.json --out diff.md
 ```
 
+`run` flags beyond `--url` / `--out`:
+
+| Flag                         | Default       | Purpose                                          |
+| ---------------------------- | ------------- | ------------------------------------------------ |
+| `--storage-state <file>`     | —             | Playwright `storageState` with auth cookies      |
+| `--wait-until <state>`       | `networkidle` | Playwright navigation wait                       |
+| `--settle-ms <n>`            | `500`         | Wait between `start()` and `stop()`              |
+| `--headed`                   | off           | Show the browser                                 |
+| `--resource-buffer-size <n>` | `5000`        | Resource Timing entries the browser keeps        |
+| `--expect-url <url>`         | requested URL | Expected landing URL when a redirect is intended |
+| `--allow-redirect`           | off           | Do not fail when the page lands elsewhere        |
+
+`run` aborts when the page lands on a different URL than requested, or when the main document
+returns HTTP >= 400. Both are almost always an expired session, and measuring the login or 404
+page would silently corrupt a before/after comparison.
+
 ## Playwright helper
 
 ```js
-import { runBenchmarkForUrl, collectBenchmarkOnPage } from '../adapters/playwright/src/index.js'
+import {
+  runBenchmarkForUrl,
+  collectBenchmarkOnPage,
+  assertExpectedUrl,
+  isSameTarget,
+  normalizeTarget,
+  DEFAULT_RESOURCE_TIMING_BUFFER_SIZE,
+} from '../adapters/playwright/src/index.js'
 ```
 
 Requires `npm run build` (page-runner IIFE) and `npx playwright install chromium`.
+
+## SPA segments: provisional vs final
+
+`stopNavigation()` returns a **provisional** segment. A resource entry only reaches the
+timeline once its response is fully received, so a request finishing in the last few
+milliseconds of a segment is not yet visible — in practice that is the slowest request.
+`stop()` re-attributes every stored segment against the final resource list, so
+`result.navigations` is the authoritative view.
 
 ## GitHub Action
 

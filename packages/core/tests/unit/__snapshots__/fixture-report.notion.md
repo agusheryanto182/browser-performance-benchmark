@@ -30,6 +30,8 @@ Recording window: 150 ms → 1400 ms (page time origin).
 | Metric | Value |
 | --- | ---: |
 | Type | navigate |
+| TTFB (responseStart) | 80 |
+| Response end | 120 |
 | Duration | 1100 |
 | DOM interactive | 400 |
 | DOM content loaded end | 460 |

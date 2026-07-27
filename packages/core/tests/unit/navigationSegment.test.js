@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { attributeResourcesInWindow, buildNavigationSegment } from '../../src/navigation/index.js'
+import {
+  attributeResourcesInWindow,
+  buildNavigationSegment,
+  rebuildNavigationSegments,
+} from '../../src/navigation/index.js'
 
 describe('attributeResourcesInWindow', () => {
   it('keeps resources whose startTime is inside the window', () => {
@@ -86,5 +90,45 @@ describe('buildNavigationSegment', () => {
       resources: [],
     })
     expect(segment.label).toBe('navigation')
+  })
+
+  describe('rebuildNavigationSegments', () => {
+    it('tolerates non-array inputs', () => {
+      // @ts-expect-error — defensive path
+      expect(rebuildNavigationSegments(null, null)).toEqual([])
+      // @ts-expect-error — defensive path
+      expect(rebuildNavigationSegments([], undefined)).toEqual([])
+    })
+
+    it('picks up a resource that reached the timeline after the segment closed', () => {
+      const original = buildNavigationSegment({
+        label: 'route/home',
+        startTime: 100,
+        endTime: 200,
+        resources: [],
+        warnings: ['kept'],
+      })
+      expect(original.resources).toHaveLength(0)
+
+      const [rebuilt] = rebuildNavigationSegments(original ? [original] : [], [
+        {
+          name: 'https://example.test/api/v1/late',
+          initiatorType: 'fetch',
+          startTime: 150,
+          duration: 400,
+          transferSize: 10,
+          encodedBodySize: 10,
+          decodedBodySize: 10,
+          fetchStart: 150,
+          responseEnd: 550,
+        },
+      ])
+
+      expect(rebuilt.resources).toHaveLength(1)
+      expect(rebuilt.network.slowest?.duration).toBe(400)
+      expect(rebuilt.label).toBe('route/home')
+      expect(rebuilt.durationMs).toBe(100)
+      expect(rebuilt.warnings).toEqual(['kept'])
+    })
   })
 })

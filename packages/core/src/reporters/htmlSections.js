@@ -74,6 +74,8 @@ export function formatNavigationHtml(navigation) {
     'Navigation Timing',
     `<table>${[
       row('Type', navigation.type),
+      row('TTFB (responseStart)', navigation.responseStart),
+      row('Response end', navigation.responseEnd),
       row('Duration', navigation.duration),
       row('DOM interactive', navigation.domInteractive),
       row('DOM content loaded end', navigation.domContentLoadedEventEnd),

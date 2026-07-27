@@ -6,6 +6,9 @@ import {
 import { maybeRedactUrl } from '../utils/redactUrl.js'
 import { readTimingNumber, readTimingString } from '../utils/timingFields.js'
 
+/** Prefix of the warning raised when the browser's own resource buffer overflows. */
+export const BUFFER_FULL_WARNING = 'Resource Timing buffer full:'
+
 /**
  * @param {*} entry
  * @param {boolean} redactQueryParams
@@ -57,6 +60,51 @@ export function createResourceCollector(options) {
   /** @type {string[]} */
   const localWarnings = []
   const seen = new Set()
+  /** @type {(() => void)|null} */
+  let detachBufferFull = null
+
+  /**
+   * The browser drops resource entries once its own timeline buffer fills (250 by
+   * default in Chrome), which silently understates every byte and count we report.
+   * Listening for the event turns that into a warning instead of a quiet undercount.
+   *
+   * @returns {void}
+   */
+  function watchBufferFull() {
+    if (!hasPerformance() || typeof performance.addEventListener !== 'function') {
+      return
+    }
+
+    const handler = () => {
+      if (!localWarnings.some((w) => w.startsWith(BUFFER_FULL_WARNING))) {
+        localWarnings.push(
+          `${BUFFER_FULL_WARNING} the browser dropped resource entries; counts and byte totals understate the real page. Raise the buffer before load with performance.setResourceTimingBufferSize().`,
+        )
+      }
+
+      // Best effort: give the timeline more room so the next overflow is less likely.
+      if (typeof performance.setResourceTimingBufferSize === 'function') {
+        try {
+          performance.setResourceTimingBufferSize(options.resourceBufferSize)
+        } catch {
+          // optional
+        }
+      }
+    }
+
+    try {
+      performance.addEventListener('resourcetimingbufferfull', handler)
+      detachBufferFull = () => {
+        try {
+          performance.removeEventListener('resourcetimingbufferfull', handler)
+        } catch {
+          // ignore
+        }
+      }
+    } catch {
+      detachBufferFull = null
+    }
+  }
 
   /**
    * @param {*} entry
@@ -117,7 +165,9 @@ export function createResourceCollector(options) {
       }
     }
 
-    // Best-effort buffer size hint when supported.
+    // Best-effort buffer size hint when supported. This only protects entries recorded
+    // from here on — anything the browser dropped before start() is already unrecoverable,
+    // so automation must raise the size before the document loads.
     if (typeof performance.setResourceTimingBufferSize === 'function') {
       try {
         performance.setResourceTimingBufferSize(options.resourceBufferSize)
@@ -125,6 +175,8 @@ export function createResourceCollector(options) {
         // optional
       }
     }
+
+    watchBufferFull()
 
     if (!hasPerformanceObserver() || !supportsEntryType('resource')) {
       return
@@ -162,6 +214,11 @@ export function createResourceCollector(options) {
         // ignore
       }
       observer = null
+    }
+
+    if (detachBufferFull) {
+      detachBufferFull()
+      detachBufferFull = null
     }
 
     // Final flush from the performance timeline.
@@ -210,6 +267,10 @@ export function createResourceCollector(options) {
         // ignore
       }
       observer = null
+    }
+    if (detachBufferFull) {
+      detachBufferFull()
+      detachBufferFull = null
     }
     resources.length = 0
     seen.clear()

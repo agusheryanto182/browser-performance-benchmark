@@ -8,7 +8,7 @@
  * @param {string[]} [options.supportedEntryTypes]
  * @param {boolean} [options.disableObserver]
  * @param {number} [options.now=0] Initial performance.now() value (document time origin).
- * @returns {{ addResource: (entry: object) => void, advance: (ms: number) => void, restore: () => void }}
+ * @returns {{ addResource: (entry: object) => void, clearResources: () => void, fireBufferFull: () => void, advance: (ms: number) => void, restore: () => void }}
  */
 export function installPerformanceMock(options = {}) {
   const store = {
@@ -25,8 +25,30 @@ export function installPerformanceMock(options = {}) {
   // coverage could never be compared meaningfully.
   let clock = typeof options.now === 'number' ? options.now : 0
 
+  /** @type {Array<() => void>} */
+  const bufferFullHandlers = []
+
   const performanceMock = {
     now: () => clock,
+    /**
+     * @param {string} type
+     * @param {() => void} handler
+     */
+    addEventListener(type, handler) {
+      if (type === 'resourcetimingbufferfull') {
+        bufferFullHandlers.push(handler)
+      }
+    },
+    /**
+     * @param {string} type
+     * @param {() => void} handler
+     */
+    removeEventListener(type, handler) {
+      const index = bufferFullHandlers.indexOf(handler)
+      if (type === 'resourcetimingbufferfull' && index >= 0) {
+        bufferFullHandlers.splice(index, 1)
+      }
+    },
     getEntriesByType(type) {
       if (type === 'navigation') return [...store.navigation]
       if (type === 'paint') return [...store.paint]
@@ -93,6 +115,16 @@ export function installPerformanceMock(options = {}) {
   return {
     addResource(entry) {
       store.resource.push(entry)
+    },
+    /** Drop entries from the timeline, as a browser does when its buffer overflows. */
+    clearResources() {
+      store.resource.length = 0
+    },
+    /** Fire `resourcetimingbufferfull`, which browsers dispatch on `performance`. */
+    fireBufferFull() {
+      for (const handler of bufferFullHandlers) {
+        handler()
+      }
     },
     advance(ms) {
       clock += ms

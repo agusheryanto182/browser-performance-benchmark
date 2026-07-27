@@ -51,6 +51,27 @@ does not present missing data as measured data:
 For a real SPA, follow the route-segment steps in [extension.md](./extension.md) and confirm each
 marked route appears under **SPA Navigations**.
 
+## Fidelity checks against a known page
+
+These three failure modes are silent — the report looks healthy while the numbers are wrong.
+Each needs a page whose real content you already know.
+
+| Scenario                                            | Expected                                                                                                                    |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Page with **more than 250** JS/CSS assets           | `resources` matches the real count and byte totals match the server's. Chrome keeps 250 by default; `run` raises it first.  |
+| SPA segment whose **last request is the slowest**   | `navigations[0].network.slowest` names that request. The live return of `stopNavigation()` may not — the final result must. |
+| `--url` a protected page with **no / expired** auth | `run` aborts naming both URLs. It must never write a result for the login or 404 page.                                      |
+
+Cross-check bytes against the origin rather than the report:
+
+```bash
+curl -s -o /dev/null -w '%{size_download} %{content_type}\n' <asset-url>
+```
+
+Compression labels are exact for same-origin assets (`contentEncoding` is exposed) and fall back
+to `unknown` cross-origin, where the browser hides the header — a gzipped Google Fonts response
+is reported `unknown`, not `none`. Read `unknown` as "not measurable here", never as "uncompressed".
+
 ## Authenticated CI
 
 See [ci-authenticated.md](./ci-authenticated.md).

@@ -6,6 +6,7 @@
 /** @type {Array<{ key: string, label: string, higherIsWorse: boolean }>} */
 export const COMPARE_METRICS = [
   { key: 'meta.durationMs', label: 'Session duration (ms)', higherIsWorse: true },
+  { key: 'navigation.responseStart', label: 'TTFB (responseStart)', higherIsWorse: true },
   { key: 'navigation.duration', label: 'Navigation duration', higherIsWorse: true },
   { key: 'navigation.domComplete', label: 'DOM complete', higherIsWorse: true },
   { key: 'navigation.loadEventEnd', label: 'Load event end', higherIsWorse: true },
@@ -31,4 +32,4 @@ export const COMPARE_METRICS = [
 ]
 
 /** Comparison document schema version (separate from BenchmarkResult). */
-export const COMPARISON_SCHEMA_VERSION = '1.0.0'
+export const COMPARISON_SCHEMA_VERSION = '1.1.0'

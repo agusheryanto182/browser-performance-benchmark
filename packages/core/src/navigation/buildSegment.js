@@ -22,6 +22,43 @@ export function attributeResourcesInWindow(resources, startTime, endTime) {
 }
 
 /**
+ * Re-attribute already-closed segments against a later, more complete resource list.
+ *
+ * A PerformanceResourceTiming entry only reaches the timeline once its response has been
+ * fully received, so a request that finishes in the last few milliseconds of a segment is
+ * not visible when `stopNavigation()` snapshots. That is the segment's *slowest* request
+ * far more often than not, which is exactly the one worth measuring. Re-running
+ * attribution at `stop()` — when those entries have landed — recovers them without asking
+ * callers to wait or changing the synchronous public API.
+ *
+ * @param {import('../schema/types.js').NavigationSegmentResult[]} segments
+ * @param {import('../schema/types.js').ResourceEntryNormalized[]} resources
+ * @returns {import('../schema/types.js').NavigationSegmentResult[]}
+ */
+export function rebuildNavigationSegments(segments, resources) {
+  const list = Array.isArray(segments) ? segments : []
+  const finalResources = Array.isArray(resources) ? resources : []
+
+  return list.map((segment) => {
+    const rebuilt = buildNavigationSegment({
+      label: segment.label,
+      startTime: segment.startTime,
+      endTime: segment.endTime,
+      resources: finalResources,
+      warnings: segment.warnings,
+    })
+
+    // Never let a re-run lose rows: a capped collector may have evicted an early entry
+    // that the original snapshot still holds.
+    if (rebuilt.resources.length < segment.resources.length) {
+      return segment
+    }
+
+    return rebuilt
+  })
+}
+
+/**
  * Build a NavigationSegmentResult for one SPA transition.
  *
  * @param {object} params

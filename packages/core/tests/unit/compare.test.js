@@ -29,7 +29,7 @@ describe('package metadata (Phase 11)', () => {
   it('exposes Phase markers and comparison schema', () => {
     expect(PHASE).toBe(11)
     expect(PHASE_STATUS).toMatch(/Phase 11/i)
-    expect(COMPARISON_SCHEMA_VERSION).toBe('1.0.0')
+    expect(COMPARISON_SCHEMA_VERSION).toBe('1.1.0')
   })
 })
 
@@ -63,7 +63,7 @@ describe('compare()', () => {
       percentThreshold: 0,
     })
 
-    expect(diff.schemaVersion).toBe('1.0.0')
+    expect(diff.schemaVersion).toBe('1.1.0')
     expect(diff.summary.hasRegressions).toBe(true)
     expect(diff.regressions.some((m) => m.key === 'paint.firstContentfulPaint')).toBe(true)
     expect(diff.improvements.some((m) => m.key === 'bundles.totals.transferSize')).toBe(true)
